@@ -15,7 +15,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 
-/** تنظیمات KING AI */
+/** تنظیمات KINGTEST */
 class SettingsActivity : ComponentActivity() {
 
     private lateinit var permHost: LinearLayout
@@ -55,7 +55,7 @@ class SettingsActivity : ComponentActivity() {
         applyNeonWindow()
 
         val (root, content) = neonScreen(this)
-        content.addView(topBar(this, "تنظیمات KING AI"), vlp(0))
+        content.addView(topBar(this, "تنظیمات KINGTEST"), vlp(0))
 
         val header = neonCard(this)
         header.addView(
@@ -188,7 +188,7 @@ class SettingsActivity : ComponentActivity() {
         about.addView(
             label(
                 this,
-                "KING AI  •  نسخه‌ی ${versionName()}",
+                "KINGTEST  •  نسخه‌ی ${versionName()}",
                 13f,
                 Neon.TEXT_DIM
             ),
@@ -259,7 +259,7 @@ class SettingsActivity : ComponentActivity() {
         val voiceOk = VoiceInput.isAvailable(this)
 
         progress.text = if (overlayOk) {
-            "مجوز ضروری فعال است؛ KING AI آماده‌ی نمایش پنل است."
+            "مجوز ضروری فعال است؛ KINGTEST آماده‌ی نمایش پنل است."
         } else {
             "هنوز مجوز ضروری (نمایش روی سایر برنامه‌ها) فعال نشده است."
         }
@@ -270,7 +270,7 @@ class SettingsActivity : ComponentActivity() {
             permCard(
                 this,
                 "نمایش روی سایر برنامه‌ها (ضروری)",
-                "برای نمایش پنل شناور KING AI روی برنامه‌ای که باز است.",
+                "برای نمایش پنل شناور KINGTEST روی برنامه‌ای که باز است.",
                 if (overlayOk) "فعال" else "غیرفعال",
                 if (overlayOk) ChipKind.ON else ChipKind.OFF,
                 if (overlayOk) "مدیریت مجوز" else "فعال‌سازی مجوز"
@@ -300,7 +300,7 @@ class SettingsActivity : ComponentActivity() {
             permCard(
                 this,
                 "اعلان‌ها (اختیاری)",
-                "برای نمایش اعلان وضعیت KING AI.",
+                "برای نمایش اعلان وضعیت KINGTEST.",
                 if (notifOk) "فعال" else "غیرفعال",
                 if (notifOk) ChipKind.ON else ChipKind.OFF,
                 if (notifOk) "تنظیمات اعلان" else "درخواست مجوز"
@@ -325,7 +325,7 @@ class SettingsActivity : ComponentActivity() {
             permCard(
                 this,
                 "کاشی پنل اعلان‌ها",
-                "برای بازکردن پنل KING AI از پنل سریع اندروید.",
+                "برای بازکردن پنل KINGTEST از پنل سریع اندروید.",
                 "اضافه‌کردن با تأیید تو",
                 ChipKind.INFO,
                 "افزودن کاشی به پنل سریع"
@@ -363,7 +363,7 @@ class SettingsActivity : ComponentActivity() {
 
     private fun requestTile() {
         val manual =
-            "پنل اعلان‌ها را پایین بکش، آیکن مداد را بزن و KING AI را اضافه کن."
+            "پنل اعلان‌ها را پایین بکش، آیکن مداد را بزن و KINGTEST را اضافه کن."
 
         if (Build.VERSION.SDK_INT < 33) {
             toast(manual)
@@ -380,7 +380,7 @@ class SettingsActivity : ComponentActivity() {
 
             sbm.requestAddTileService(
                 ComponentName(this, KingTileService::class.java),
-                "KING AI",
+                "KINGTEST",
                 Icon.createWithResource(
                     this,
                     R.drawable.ic_king_ai
@@ -389,7 +389,7 @@ class SettingsActivity : ComponentActivity() {
             ) { result ->
                 runOnUiThread {
                     if (result == 1 || result == 2) {
-                        toast("کاشی KING AI در پنل سریع قرار گرفت.")
+                        toast("کاشی KINGTEST در پنل سریع قرار گرفت.")
                     } else {
                         toast(manual)
                     }
