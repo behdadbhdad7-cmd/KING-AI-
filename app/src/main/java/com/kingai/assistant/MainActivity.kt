@@ -170,7 +170,7 @@ class MainActivity : ComponentActivity() {
         val titles = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
-        val title = label(this, "KING AI", 28f, Neon.GREEN, true)
+        val title = label(this, "KINGTEST", 28f, Neon.GREEN, true)
         title.letterSpacing = 0.1f
         title.setShadowLayer(dp(12).toFloat(), 0f, 0f, Neon.GREEN)
         titles.addView(title)
@@ -208,7 +208,7 @@ class MainActivity : ComponentActivity() {
         clockCard.enter(150)
 
         val statusCard = neonCard(this)
-        statusCard.addView(label(this, "وضعیت KING AI", 16f, Neon.GREEN, true))
+        statusCard.addView(label(this, "وضعیت KINGTEST", 16f, Neon.GREEN, true))
         statusHost = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
@@ -326,7 +326,7 @@ class MainActivity : ComponentActivity() {
         telegramCard.addView(
             label(
                 this,
-                "مشاهده اعلان‌های تلگرام در داخل KING AI",
+                "مشاهده اعلان‌های تلگرام در داخل KINGTEST",
                 13f,
                 Neon.TEXT_DIM
             ),
@@ -346,7 +346,7 @@ class MainActivity : ComponentActivity() {
         val monitorButton = NeonButton(this, "روشن کردن نظارت تلگرام")
         monitorButton.setOnClickListener {
             if (!hasTelegramNotificationAccess()) {
-                toast("ابتدا دسترسی اعلان‌های KING AI را فعال کن.")
+                toast("ابتدا دسترسی اعلان‌های KINGTEST را فعال کن.")
                 startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
             } else {
                 TelegramNotificationListener.setEnabled(this, true)
@@ -376,7 +376,7 @@ class MainActivity : ComponentActivity() {
         val securityCard = neonCard(this)
         securityCard.addView(label(this, "🛡 مرکز امنیت", 18f, Neon.GREEN, true))
         securityCard.addView(
-            label(this, "مدیریت مجوزها و دسترسی‌های KING AI", 13f, Neon.TEXT_DIM),
+            label(this, "مدیریت مجوزها و دسترسی‌های KINGTEST", 13f, Neon.TEXT_DIM),
             vlp(8)
         )
         val securityButton = NeonButton(this, "باز کردن تنظیمات امنیتی", true)
@@ -444,7 +444,7 @@ class MainActivity : ComponentActivity() {
 
         val footer = label(
             this,
-            "بعد از فعال‌سازی، کاشی KING AI را از پنل اعلان‌ها بزن تا پنل روی برنامه باز شود.",
+            "بعد از فعال‌سازی، کاشی KINGTEST را از پنل اعلان‌ها بزن تا پنل روی برنامه باز شود.",
             12f,
             Neon.TEXT_DIM
         )
