@@ -71,7 +71,7 @@ object UpdateManager {
             main.post {
                 if (activity.isFinishing || activity.isDestroyed) return@post
                 AlertDialog.Builder(activity)
-                    .setTitle("بروزرسانی KING AI آماده است")
+                    .setTitle("بروزرسانی KINGTEST آماده است")
                     .setMessage("نسخه $latestName منتشر شده است.\n\n$notes\n\nمی‌خواهی همین حالا بروزرسانی کنی؟")
                     .setPositiveButton("بروزرسانی") { _, _ ->
                         downloadAndInstall(activity, apkUrl)
@@ -86,7 +86,7 @@ object UpdateManager {
     private fun downloadAndInstall(activity: HomeActivity, apkUrl: String) {
         try {
             val request = DownloadManager.Request(Uri.parse(apkUrl))
-                .setTitle("دانلود بروزرسانی KING AI")
+                .setTitle("دانلود بروزرسانی KINGTEST")
                 .setDescription("فایل بروزرسانی در پس‌زمینه دریافت می‌شود")
                 .setMimeType("application/vnd.android.package-archive")
                 .setAllowedOverMetered(true)
@@ -117,7 +117,7 @@ object UpdateManager {
             !activity.packageManager.canRequestPackageInstalls()) {
             AlertDialog.Builder(activity)
                 .setTitle("اجازه نصب بروزرسانی")
-                .setMessage("برای نصب نسخه جدید، اجازه نصب برنامه از KING AI را در تنظیمات اندروید فعال کن.")
+                .setMessage("برای نصب نسخه جدید، اجازه نصب برنامه از KINGTEST را در تنظیمات اندروید فعال کن.")
                 .setPositiveButton("رفتن به تنظیمات") { _, _ ->
                     activity.getSharedPreferences("king_update", Context.MODE_PRIVATE)
                         .edit().putBoolean("awaiting_install_permission", true).apply()
