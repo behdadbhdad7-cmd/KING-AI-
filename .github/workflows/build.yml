@@ -94,7 +94,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: KINGTEST-update-signed
-          path: ${{ runner.temp }}/KING-AI.apk
+          path: ${{ runner.temp }}/KINGTEST.apk
           if-no-files-found: error
           retention-days: 14
 
