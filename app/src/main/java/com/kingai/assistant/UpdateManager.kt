@@ -94,13 +94,14 @@ object UpdateManager {
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                 .setDestinationInExternalFilesDir(activity, Environment.DIRECTORY_DOWNLOADS, APK_FILE)
             val manager = activity.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-            manager.enqueue(request)
+            val downloadId = manager.enqueue(request)
+            activity.getSharedPreferences("king_update", Context.MODE_PRIVATE)
+                .edit().putLong("download_id", downloadId).apply()
             android.widget.Toast.makeText(
                 activity,
-                "دانلود شروع شد؛ از اعلان دانلود، نصب نسخه جدید را باز کن.",
+                "دانلود شروع شد. پس از پایان دانلود، دوباره برنامه را باز کن تا نصب نسخه جدید انجام شود.",
                 android.widget.Toast.LENGTH_LONG
             ).show()
-            activity.finish()
         } catch (_: Exception) {
             showError(activity, "شروع دانلود بروزرسانی ممکن نشد.")
         }
@@ -133,6 +134,8 @@ object UpdateManager {
             val uri = FileProvider.getUriForFile(
                 activity, activity.packageName + ".fileprovider", apk
             )
+            activity.getSharedPreferences("king_update", Context.MODE_PRIVATE)
+                .edit().remove("download_id").remove("awaiting_install_permission").apply()
             val install = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(uri, "application/vnd.android.package-archive")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -146,11 +149,31 @@ object UpdateManager {
 
     fun resumePendingInstall(activity: HomeActivity) {
         val prefs = activity.getSharedPreferences("king_update", Context.MODE_PRIVATE)
-        if (!prefs.getBoolean("awaiting_install_permission", false)) return
-        prefs.edit().remove("awaiting_install_permission").apply()
-        if (android.os.Build.VERSION.SDK_INT >= 26 &&
-            activity.packageManager.canRequestPackageInstalls()) {
-            installDownloaded(activity)
+        if (prefs.getBoolean("awaiting_install_permission", false)) {
+            if (android.os.Build.VERSION.SDK_INT < 26 ||
+                activity.packageManager.canRequestPackageInstalls()) {
+                installDownloaded(activity)
+                return
+            }
+        }
+
+        val downloadId = prefs.getLong("download_id", -1L)
+        if (downloadId <= 0L) return
+        try {
+            val manager = activity.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+            val cursor = manager.query(DownloadManager.Query().setFilterById(downloadId))
+            cursor?.use {
+                if (!it.moveToFirst()) return
+                when (it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))) {
+                    DownloadManager.STATUS_SUCCESSFUL -> installDownloaded(activity)
+                    DownloadManager.STATUS_FAILED -> {
+                        prefs.edit().remove("download_id").apply()
+                        showError(activity, "دانلود بروزرسانی ناموفق بود. دوباره تلاش کن.")
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            showError(activity, "بررسی وضعیت دانلود بروزرسانی ممکن نشد.")
         }
     }
 
