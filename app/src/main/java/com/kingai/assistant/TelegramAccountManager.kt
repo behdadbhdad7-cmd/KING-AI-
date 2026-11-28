@@ -51,7 +51,8 @@ class TelegramAccountManager private constructor(context: Context) {
         val messageId: Long,
         val sender: String,
         val message: String,
-        val date: Int
+        val date: Int,
+        val autoReplySent: Boolean = false
     )
 
     private val appContext = context.applicationContext
@@ -85,11 +86,15 @@ class TelegramAccountManager private constructor(context: Context) {
 
     private val _messages =
         MutableStateFlow<Map<String, List<IncomingMessage>>>(
-            mapOf(
-                ACCOUNT_ONE to emptyList(),
-                ACCOUNT_TWO to emptyList(),
-                ACCOUNT_THREE to emptyList()
-            )
+            TelegramMessageHistory.load(appContext)
+                .groupBy { it.accountId }
+                .let { saved ->
+                    mapOf(
+                        ACCOUNT_ONE to saved[ACCOUNT_ONE].orEmpty(),
+                        ACCOUNT_TWO to saved[ACCOUNT_TWO].orEmpty(),
+                        ACCOUNT_THREE to saved[ACCOUNT_THREE].orEmpty()
+                    )
+                }
         )
 
     val messages: StateFlow<Map<String, List<IncomingMessage>>> =
@@ -122,15 +127,26 @@ class TelegramAccountManager private constructor(context: Context) {
             }) return
 
         val updated = (current + message).takeLast(200)
+        TelegramMessageHistory.add(appContext, message)
 
         _messages.value = _messages.value.toMutableMap().apply {
             put(message.accountId, updated)
         }
     }
 
+    private fun markAutoReplySent(accountId: String, messageId: Long) {
+        TelegramMessageHistory.markAutoReplySent(appContext, accountId, messageId)
+        val current = _messages.value[accountId].orEmpty()
+        _messages.value = _messages.value.toMutableMap().apply {
+            put(accountId, current.map {
+                if (it.messageId == messageId) it.copy(autoReplySent = true) else it
+            })
+        }
+    }
+
     fun clearMessages(id: String) {
         if (!isSupportedAccount(id)) return
-
+        TelegramMessageHistory.clearAccount(appContext, id)
         _messages.value = _messages.value.toMutableMap().apply {
             put(id, emptyList())
         }
@@ -148,6 +164,33 @@ class TelegramAccountManager private constructor(context: Context) {
         if (!isSupportedAccount(id)) return false
 
         return autoReplyPreferences.getBoolean("enabled_$id", false)
+    }
+
+    fun setAutoReplyText(id: String, value: String) {
+        if (!isSupportedAccount(id)) return
+        autoReplyPreferences.edit()
+            .putString("reply_text_$id", value.trim().take(1000))
+            .apply()
+    }
+
+    fun getAutoReplyText(id: String): String {
+        if (!isSupportedAccount(id)) return ""
+        return autoReplyPreferences.getString(
+            "reply_text_$id",
+            "سلام داداش، فعلاً آنلاین نیستم."
+        ).orEmpty()
+    }
+
+    fun setAutoReplyCooldownMinutes(id: String, minutes: Int) {
+        if (!isSupportedAccount(id)) return
+        autoReplyPreferences.edit()
+            .putInt("cooldown_minutes_$id", minutes.coerceIn(1, 1440))
+            .apply()
+    }
+
+    fun getAutoReplyCooldownMinutes(id: String): Int {
+        if (!isSupportedAccount(id)) return 5
+        return autoReplyPreferences.getInt("cooldown_minutes_$id", 5)
     }
 
     private fun handleNewMessage(
@@ -208,97 +251,45 @@ class TelegramAccountManager private constructor(context: Context) {
         if (!isAutoReplyEnabled(accountId)) return
 
         val chatKey = "${accountId}_$chatId"
-
         synchronized(replyLock) {
             if (!processingChats.add(chatKey)) return
         }
 
         try {
             val lastMessageKey = "last_message_$chatKey"
-
-            val previousMessageId = autoReplyPreferences.getLong(
-                lastMessageKey,
-                0L
-            )
-
+            val previousMessageId = autoReplyPreferences.getLong(lastMessageKey, 0L)
             if (messageId <= previousMessageId) return
 
-            autoReplyPreferences.edit()
-                .putLong(lastMessageKey, messageId)
-                .apply()
-
-            val normalized = text.trim().lowercase()
-
-            val greetings = listOf(
-                "سلام",
-                "درود",
-                "hello",
-                "hi",
-                "hey"
-            )
-
-            val isGreeting = greetings.any { greeting ->
-                normalized == greeting ||
-                normalized.startsWith("$greeting ") ||
-                normalized.startsWith("$greeting،") ||
-                normalized.startsWith("$greeting,")
-            }
-
             val now = System.currentTimeMillis()
-            val greetingKey = "greeting_$chatKey"
-            val offlineKey = "offline_$chatKey"
-
-            val lastGreeting = autoReplyPreferences.getLong(
-                greetingKey,
-                0L
-            )
-
-            val lastOffline = autoReplyPreferences.getLong(
-                offlineKey,
-                0L
-            )
-
-            val twelveHours = 12 * 60 * 60 * 1000L
-            val sixHours = 6 * 60 * 60 * 1000L
-
-            val reply: String
-            val cooldownKey: String
-
-            if (isGreeting) {
-                if (now - lastGreeting < twelveHours) return
-
-                reply = "سلام، خوبی؟ چه خبر؟"
-                cooldownKey = greetingKey
-            } else {
-                if (now - lastOffline < sixHours) return
-
-                reply = "داداش، فعلاً آنلاین نیستم. آنلاین شدم جوابتو می‌دم."
-                cooldownKey = offlineKey
+            val cooldownKey = "last_reply_at_$chatKey"
+            val lastReplyAt = autoReplyPreferences.getLong(cooldownKey, 0L)
+            val cooldownMs = getAutoReplyCooldownMinutes(accountId) * 60_000L
+            if (lastReplyAt > 0L && now - lastReplyAt < cooldownMs) {
+                autoReplyPreferences.edit()
+                    .putLong(lastMessageKey, messageId)
+                    .apply()
+                return
             }
+
+            val reply = getAutoReplyText(accountId).trim()
+            if (reply.isBlank()) return
 
             val inputContent = TdApi.InputMessageText(
                 TdApi.FormattedText(reply, null),
                 null,
                 true
             )
-
             val result = client.send(
-                TdApi.SendMessage(
-                    chatId,
-                    null,
-                    null,
-                    null,
-                    null,
-                    inputContent
-                )
+                TdApi.SendMessage(chatId, null, null, null, null, inputContent)
             )
 
             if (result is TdApi.Message) {
                 autoReplyPreferences.edit()
+                    .putLong(lastMessageKey, messageId)
                     .putLong(cooldownKey, now)
                     .apply()
+                markAutoReplySent(accountId, messageId)
             }
-
         } catch (_: Exception) {
         } finally {
             synchronized(replyLock) {
