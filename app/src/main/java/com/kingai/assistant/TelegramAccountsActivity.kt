@@ -60,7 +60,7 @@ class TelegramAccountsActivity : Activity() {
         )
 
         added.retainAll(ids.toSet())
-        added.add(TelegramAccountManager.ACCOUNT_ONE)
+        added.addAll(ids)
         saveAdded()
 
         showAccountsPage()
@@ -397,7 +397,7 @@ class TelegramAccountsActivity : Activity() {
             }
 
             status.contains("رمز دومرحله‌ای") -> {
-                showInput("رمز دومرحله‌ای", "رمز حساب") {
+                showInput("رمز دومرحله‌ای", "رمز حساب", password = true) {
                     manager.submitPassword(id, it)
                 }
             }
@@ -478,6 +478,7 @@ class TelegramAccountsActivity : Activity() {
     private fun showInput(
         title: String,
         hint: String,
+        password: Boolean = false,
         callback: (String) -> Unit
     ) {
         val input = EditText(this).apply {
@@ -485,6 +486,12 @@ class TelegramAccountsActivity : Activity() {
             setTextColor(white)
             setHintTextColor(muted)
             textSize = 17f
+            inputType = if (password) {
+                android.text.InputType.TYPE_CLASS_TEXT or
+                    android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            } else {
+                android.text.InputType.TYPE_CLASS_TEXT
+            }
             setSingleLine(true)
         }
 
@@ -499,26 +506,70 @@ class TelegramAccountsActivity : Activity() {
             .show()
     }
 
-    // تنظیمات پاسخ‌گویی
+    // تنظیمات اختصاصی پاسخ خودکار برای همین حساب
 
     private fun showReplySettings(id: String) {
-        val choices = arrayOf(
-            "جدی و طبیعی",
-            "رسمی",
-            "دوستانه",
-            "کوتاه و مستقیم"
-        )
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(12), dp(20), dp(4))
+        }
+
+        val enabled = CheckBox(this).apply {
+            text = "فعال‌بودن پاسخ خودکار"
+            setTextColor(white)
+            isChecked = manager.isAutoReplyEnabled(id)
+        }
+
+        val replyInput = EditText(this).apply {
+            hint = "متن پاسخ خودکار"
+            setText(manager.getAutoReplyText(id))
+            setTextColor(white)
+            setHintTextColor(muted)
+            minLines = 2
+            maxLines = 4
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            background = rounded(card)
+        }
+
+        val cooldownInput = EditText(this).apply {
+            hint = "فاصله تکرار به دقیقه"
+            setText(manager.getAutoReplyCooldownMinutes(id).toString())
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            setTextColor(white)
+            setHintTextColor(muted)
+            setSingleLine(true)
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            background = rounded(card)
+        }
+
+        val note = TextView(this).apply {
+            text = "برای هر مخاطب، فقط پس از گذشت این زمان پاسخ دوباره ارسال می‌شود. مقدار پیش‌فرض ۵ دقیقه است."
+            textSize = 12f
+            setTextColor(muted)
+            setPadding(0, dp(8), 0, dp(8))
+        }
+
+        panel.addView(enabled)
+        panel.addView(replyInput, LinearLayout.LayoutParams(-1, dp(100)))
+        panel.addView(cooldownInput, LinearLayout.LayoutParams(-1, dp(52)))
+        panel.addView(note)
 
         AlertDialog.Builder(this)
-            .setTitle("انتخاب لحن پاسخ")
-            .setItems(choices) { _, which ->
-                Toast.makeText(
-                    this,
-                    "لحن انتخاب‌شده: ${choices[which]}",
-                    Toast.LENGTH_SHORT
-                ).show()
+            .setTitle("تنظیمات پاسخ‌گویی حساب")
+            .setView(panel)
+            .setNegativeButton("لغو", null)
+            .setPositiveButton("ذخیره") { _, _ ->
+                val reply = replyInput.text.toString().trim()
+                val minutes = cooldownInput.text.toString().toIntOrNull() ?: 5
+                if (reply.isBlank()) {
+                    Toast.makeText(this, "متن پاسخ را وارد کن", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                manager.setAutoReplyText(id, reply)
+                manager.setAutoReplyCooldownMinutes(id, minutes)
+                manager.setAutoReplyEnabled(id, enabled.isChecked)
+                Toast.makeText(this, "تنظیمات این حساب ذخیره شد", Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("بستن", null)
             .show()
     }
 
