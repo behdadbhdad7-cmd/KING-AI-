@@ -103,15 +103,15 @@ jobs:
         if: steps.signing.outputs.available == 'true' && github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: kingtest-v4
-          name: KINGTEST 1.3
+          tag_name: kingtest-v5
+          name: KINGTEST 1.4
           target_commitish: ${{ github.sha }}
           files: ${{ runner.temp }}/KINGTEST.apk
           overwrite_files: true
           body: |
-            KINGTEST 1.3
-            - Updated app branding
-            - Fixed in-app update download and resume
+            KINGTEST 1.4
+            - Improved update dialog and release notes
+            - Improved in-app update version detection
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
