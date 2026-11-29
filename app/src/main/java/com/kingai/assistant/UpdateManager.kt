@@ -30,8 +30,9 @@ import java.util.concurrent.Executors
  * named KING-AI.apk and signed with the same signing key as the installed app.
  */
 object UpdateManager {
+    // Versioned query prevents stale manifest responses from CDN/proxy caches.
     private const val MANIFEST_URL =
-        "https://raw.githubusercontent.com/behdadbhdad7-cmd/KING-AI-/main/update.json"
+        "https://raw.githubusercontent.com/behdadbhdad7-cmd/KING-AI-/main/update.json?v=7"
     private const val APK_FILE = "KING-AI-update.apk"
     private val executor = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
@@ -40,10 +41,12 @@ object UpdateManager {
         executor.execute {
             val info = try {
                 val connection = (URL(MANIFEST_URL).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 10000
-                    readTimeout = 12000
+                    connectTimeout = 15000
+                    readTimeout = 15000
                     requestMethod = "GET"
-                    setRequestProperty("Cache-Control", "no-cache")
+                    setRequestProperty("Cache-Control", "no-cache, no-store, max-age=0")
+                    setRequestProperty("Pragma", "no-cache")
+                    setRequestProperty("Accept", "application/json")
                 }
                 try {
                     if (connection.responseCode !in 200..299) return@execute
