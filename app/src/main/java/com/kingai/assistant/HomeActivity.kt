@@ -375,97 +375,131 @@ class HomeActivity : ComponentActivity() {
     }
 
     private fun showMenu(anchor: View) {
-        val menu = LinearLayout(this).apply {
+        val dialog = android.app.Dialog(this)
+        val density = resources.displayMetrics.density
+        fun d(v: Int) = (v * density).toInt()
+        val drawer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(8), dp(8), dp(8), dp(8))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(18).toFloat()
-                setColor(0xF20A1B11.toInt())
-                setStroke(dp(1), green)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(d(18), d(24), d(18), d(18))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xFF10251A.toInt(), 0xFF06100A.toInt())
+            ).apply {
+                cornerRadius = d(22).toFloat()
+                setStroke(d(1), 0xFF39FF14.toInt())
             }
         }
-        fun item(label: String, action: () -> Unit) {
-            val v = TextView(this).apply {
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(d(4), d(4), d(4), d(18))
+        }
+        val logo = ImageView(this).apply {
+            setImageResource(R.drawable.king_ai_brain_icon)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        header.addView(logo, LinearLayout.LayoutParams(d(54), d(54)))
+        val identity = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(d(12), 0, 0, 0)
+            addView(text("KING AI", 19f, green, true))
+            addView(text("دستیار هوشمند شما", 12f, muted))
+        }
+        header.addView(identity, LinearLayout.LayoutParams(0, -2, 1f))
+        val close = TextView(this).apply {
+            text = "×"
+            textSize = 28f
+            gravity = Gravity.CENTER
+            setTextColor(muted)
+            setOnClickListener { dialog.dismiss() }
+        }
+        header.addView(close, LinearLayout.LayoutParams(d(36), d(44)))
+        drawer.addView(header)
+        val divider = View(this).apply { setBackgroundColor(0x5546A85A) }
+        drawer.addView(divider, LinearLayout.LayoutParams(-1, d(1)))
+
+        val list = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, d(10), 0, d(8))
+        }
+        fun item(icon: String, label: String, action: () -> Unit) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setPadding(d(12), d(13), d(12), d(13))
+                isClickable = true
+                isFocusable = true
+                background = android.util.TypedValue().let {
+                    val out = android.util.TypedValue()
+                    theme.resolveAttribute(android.R.attr.selectableItemBackground, out, true)
+                    if (out.resourceId != 0) getDrawable(out.resourceId) else null
+                }
+                setOnClickListener { dialog.dismiss(); action() }
+            }
+            row.addView(TextView(this).apply {
+                text = icon
+                textSize = 19f
+                gravity = Gravity.CENTER
+                setTextColor(green)
+            }, LinearLayout.LayoutParams(d(38), d(30)))
+            row.addView(TextView(this).apply {
                 text = label
-                textSize = 14f
+                textSize = 15f
                 setTextColor(Color.WHITE)
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(14), dp(13), dp(14), dp(13))
-                isClickable = true
-                setOnClickListener { action() }
-            }
-            menu.addView(v, LinearLayout.LayoutParams(dp(210), -2))
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+            list.addView(row, LinearLayout.LayoutParams(-1, -2))
         }
-        val menuScroll = ScrollView(this).apply {
-            isFillViewport = true
-            isVerticalScrollBarEnabled = true
-            overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
-            addView(menu)
-        }
-        val popupHeight = minOf(dp(480), resources.displayMetrics.heightPixels - dp(150))
-        val popup = PopupWindow(menuScroll, -2, popupHeight, true).apply {
-            elevation = dp(12).toFloat()
-            setBackgroundDrawable(GradientDrawable().apply { setColor(Color.TRANSPARENT) })
-        }
-        item("بررسی بروزرسانی KING AI") {
-            popup.dismiss()
+        item("⟳", "بررسی به‌روزرسانی KING AI") {
             UpdateManager.checkAndPrompt(this, force = true)
         }
-        item("گفت‌وگوی جدید") {
+        item("＋", "گفت‌وگوی جدید") {
             activeConversationId = null
             messages.removeAllViews()
             hero.visibility = View.VISIBLE
             hero.alpha = 1f
-            popup.dismiss()
         }
-        item("اندازه نوشته‌های گفتگو") {
-            popup.dismiss()
+        item("Aa", "اندازه نوشته‌های گفتگو") {
             val sizes = arrayOf("۱۴", "۱۶", "۱۸", "۲۰", "۲۲")
             val values = floatArrayOf(14f, 16f, 18f, 20f, 22f)
             val selected = values.indices.minByOrNull { kotlin.math.abs(values[it] - getChatTextSize()) } ?: 1
             android.app.AlertDialog.Builder(this)
                 .setTitle("اندازه نوشته‌های گفتگو")
-                .setSingleChoiceItems(sizes, selected) { dialog, which ->
+                .setSingleChoiceItems(sizes, selected) { choice, which ->
                     appearancePrefs().edit().putFloat("text_size", values[which]).apply()
                     applyChatAppearance()
-                    dialog.dismiss()
+                    choice.dismiss()
                 }
                 .setNegativeButton("بستن", null)
                 .show()
         }
-        item("فونت گفتگو") {
-            popup.dismiss()
+        item("文", "فونت گفتگو") {
             val names = arrayOf("پیش‌فرض دستگاه", "سریف", "تک‌فاصله")
             val keys = arrayOf("default", "serif", "mono")
             val selected = keys.indexOf(getChatTypefaceKey()).coerceAtLeast(0)
             android.app.AlertDialog.Builder(this)
                 .setTitle("فونت گفتگو")
-                .setSingleChoiceItems(names, selected) { dialog, which ->
+                .setSingleChoiceItems(names, selected) { choice, which ->
                     appearancePrefs().edit().putString("font_family", keys[which]).apply()
                     applyChatAppearance()
-                    dialog.dismiss()
+                    choice.dismiss()
                 }
                 .setNegativeButton("بستن", null)
                 .show()
         }
-        item("گفتگوهای قدیمی") {
-            popup.dismiss()
+        item("▤", "گفتگوهای قدیمی") {
             startActivity(android.content.Intent(this, ConversationsActivity::class.java))
         }
-        item("تاریخچه فرمان‌ها") {
-            popup.dismiss()
+        item("◷", "تاریخچه فرمان‌ها") {
             startActivity(android.content.Intent(this, HistoryActivity::class.java))
         }
-        item("تنظیمات اتصال هوشمند") {
-            popup.dismiss()
-            startActivity(android.content.Intent(this, ApiSettingsActivity::class.java))
-        }
-        item("حافظه‌ی KING AI") {
-            popup.dismiss()
+        item("▣", "حافظه‌ی KING AI") {
             val saved = MemoryStore.all(this)
             android.app.AlertDialog.Builder(this)
                 .setTitle("حافظه‌ی محلی")
-                .setMessage(if (saved.isEmpty()) "حافظه خالی است." else saved.mapIndexed { i, v -> "${i + 1}. $v" }.joinToString("\n"))
+                .setMessage(if (saved.isEmpty()) "حافظه خالی است." else saved.mapIndexed { i, v -> "${i + 1}. $v" }.joinToString("\\n"))
                 .setNegativeButton("بستن", null)
                 .setNeutralButton("پاک‌کردن همه") { _, _ ->
                     android.app.AlertDialog.Builder(this)
@@ -476,15 +510,35 @@ class HomeActivity : ComponentActivity() {
                 }
                 .show()
         }
-        item("برنامه‌نویس KING") {
-            popup.dismiss()
-            startActivity(android.content.Intent(this, DeveloperActivity::class.java))
+        val scrollMenu = ScrollView(this).apply {
+            isFillViewport = false
+            isVerticalScrollBarEnabled = false
+            addView(list)
         }
-        item("ابزارها و امکانات برنامه") {
-            popup.dismiss()
-            startActivity(android.content.Intent(this, MainActivity::class.java))
+        drawer.addView(scrollMenu, LinearLayout.LayoutParams(-1, 0, 1f))
+        drawer.addView(View(this).apply { setBackgroundColor(0x5546A85A) },
+            LinearLayout.LayoutParams(-1, d(1)))
+        drawer.addView(TextView(this).apply {
+            text = "KING AI  •  منوی اصلی"
+            textSize = 11f
+            gravity = Gravity.CENTER
+            setTextColor(muted)
+            setPadding(0, d(14), 0, d(4))
+        })
+
+        dialog.setContentView(drawer)
+        dialog.setCancelable(true)
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setDimAmount(0.62f)
+            addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            setLayout(d(320).coerceAtMost(resources.displayMetrics.widthPixels - d(28)),
+                android.view.WindowManager.LayoutParams.MATCH_PARENT)
+            setGravity(Gravity.END or Gravity.CENTER_VERTICAL)
         }
-        popup.showAsDropDown(anchor, -dp(165), dp(6))
+        dialog.show()
+        dialog.window?.setLayout(d(320).coerceAtMost(resources.displayMetrics.widthPixels - d(28)),
+            android.view.WindowManager.LayoutParams.MATCH_PARENT)
     }
 
     private fun appearancePrefs() = getSharedPreferences("king_chat_appearance", MODE_PRIVATE)

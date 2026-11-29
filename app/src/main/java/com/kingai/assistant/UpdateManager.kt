@@ -88,42 +88,48 @@ object UpdateManager {
     ) {
         val density = activity.resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
-        fun makeText(value: String, size: Float, color: Int, bold: Boolean = false) =
+        fun label(value: String, size: Float, color: Int, bold: Boolean = false) =
             TextView(activity).apply {
                 text = value
                 textSize = size
                 setTextColor(color)
                 if (bold) typeface = Typeface.DEFAULT_BOLD
-                gravity = Gravity.RIGHT
+                gravity = Gravity.CENTER
                 textDirection = android.view.View.TEXT_DIRECTION_RTL
-                setLineSpacing(dp(3).toFloat(), 1.05f)
+                setLineSpacing(dp(3).toFloat(), 1.06f)
             }
 
+        val dialog = android.app.Dialog(activity)
         val panel = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
+            layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL
             setPadding(dp(20), dp(20), dp(20), dp(18))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(0xFF10251A.toInt(), 0xFF07110B.toInt())
+                intArrayOf(0xFF10251A.toInt(), 0xFF06100A.toInt())
             ).apply {
-                cornerRadius = dp(22).toFloat()
+                cornerRadius = dp(24).toFloat()
                 setStroke(dp(1), 0xFF39FF14.toInt())
             }
         }
-        panel.addView(makeText("KING AI", 22f, 0xFF39FF14.toInt(), true).apply {
+        val brandRow = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-        }, LinearLayout.LayoutParams(-1, -2))
-        panel.addView(makeText("نسخه جدید آماده نصب است", 14f, Color.WHITE).apply {
-            gravity = Gravity.CENTER
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(5) })
+            layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL
+        }
+        val logo = android.widget.ImageView(activity).apply {
+            setImageResource(R.drawable.king_ai_brain_icon)
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+        }
+        brandRow.addView(logo, LinearLayout.LayoutParams(dp(42), dp(42)))
+        brandRow.addView(label("KING AI", 23f, 0xFF39FF14.toInt(), true),
+            LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(10) })
+        panel.addView(brandRow)
+        panel.addView(label("نسخه جدید آماده نصب است", 14f, Color.WHITE),
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) })
 
-        val version = TextView(activity).apply {
-            text = "نسخه  $versionName"
-            textSize = 13f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(0xFFB8FFB0.toInt())
-            gravity = Gravity.CENTER
-            setPadding(dp(14), dp(8), dp(14), dp(8))
+        val version = label("نسخه  $versionName", 13f, 0xFFC9FFC2.toInt(), true).apply {
+            setPadding(dp(12), dp(9), dp(12), dp(9))
             background = GradientDrawable().apply {
                 cornerRadius = dp(30).toFloat()
                 setColor(0x2239FF14)
@@ -131,70 +137,105 @@ object UpdateManager {
             }
         }
         panel.addView(version, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(14)
+            topMargin = dp(16)
         })
-        panel.addView(makeText("✨  تغییرات این به‌روزرسانی", 15f, 0xFF39FF14.toInt(), true),
-            LinearLayout.LayoutParams(-1, -2).apply {
-                topMargin = dp(18)
-                bottomMargin = dp(8)
-            })
+        panel.addView(label("✨  تغییرات این به‌روزرسانی", 15f, 0xFF39FF14.toInt(), true).apply {
+            gravity = Gravity.RIGHT
+        }, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(18)
+            bottomMargin = dp(8)
+        })
 
         val notesBox = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(10), dp(12), dp(10))
+            setPadding(dp(14), dp(12), dp(14), dp(12))
             background = GradientDrawable().apply {
-                cornerRadius = dp(14).toFloat()
+                cornerRadius = dp(16).toFloat()
                 setColor(0xFF0B1A11.toInt())
             }
         }
-        releaseNotes.lines().map { it.trim() }.filter { it.isNotBlank() }.forEach { line ->
+        val lines = releaseNotes.lines().map { it.trim() }
+            .filter { it.isNotBlank() }
+        lines.forEach { line ->
             val clean = line.removePrefix("•").removePrefix("-").trim()
             val row = LinearLayout(activity).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL
             }
-            row.addView(makeText("✓", 15f, 0xFF39FF14.toInt(), true).apply {
-                gravity = Gravity.CENTER
-            }, LinearLayout.LayoutParams(dp(24), -2))
-            row.addView(makeText(clean, 13f, 0xFFE5F3E8.toInt()),
-                LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(label("✓", 16f, 0xFF39FF14.toInt(), true),
+                LinearLayout.LayoutParams(dp(26), -2))
+            row.addView(TextView(activity).apply {
+                text = clean
+                textSize = 13f
+                setTextColor(0xFFE5F3E8.toInt())
+                gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+                textDirection = android.view.View.TEXT_DIRECTION_RTL
+                setLineSpacing(dp(3).toFloat(), 1.06f)
+            }, LinearLayout.LayoutParams(0, -2, 1f))
             notesBox.addView(row, LinearLayout.LayoutParams(-1, -2).apply {
-                topMargin = dp(5)
-                bottomMargin = dp(5)
+                topMargin = dp(6)
+                bottomMargin = dp(6)
             })
         }
-        panel.addView(android.widget.ScrollView(activity).apply {
+        panel.addView(ScrollView(activity).apply {
             isFillViewport = false
-            overScrollMode = android.view.View.OVER_SCROLL_IF_CONTENT_SCROLLS
+            isVerticalScrollBarEnabled = false
+            overScrollMode = android.view.View.OVER_SCROLL_NEVER
             addView(notesBox)
-        }, LinearLayout.LayoutParams(-1, dp(190)).apply { topMargin = dp(2) })
-        panel.addView(makeText("برای دریافت نسخه جدید، گزینه «به‌روزرسانی» را بزنید.",
-            12f, 0xFFA9CDB4.toInt()).apply {
-            gravity = Gravity.CENTER
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) })
+        }, LinearLayout.LayoutParams(-1, dp(170)).apply { topMargin = dp(2) })
 
-        val dialog = AlertDialog.Builder(activity)
-            .setView(panel)
-            .setPositiveButton("به‌روزرسانی", null)
-            .setNegativeButton("بعداً", null)
-            .setCancelable(true)
-            .create()
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.apply {
-                setTextColor(0xFF07110B.toInt())
-                background = GradientDrawable().apply {
-                    cornerRadius = dp(12).toFloat()
-                    setColor(0xFF39FF14.toInt())
-                }
-                setOnClickListener {
-                    dialog.dismiss()
-                    downloadAndInstall(activity, apkUrl)
-                }
-            }
-            dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(0xFFB8D5BF.toInt())
+        panel.addView(label("برای نصب نسخه جدید، به‌روزرسانی را انتخاب کن.", 12f,
+            0xFFA9CDB4.toInt()), LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(14)
+            bottomMargin = dp(14)
+        })
+        val actions = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL
         }
+        fun actionButton(title: String, primary: Boolean, click: () -> Unit) =
+            TextView(activity).apply {
+                text = title
+                textSize = 14f
+                typeface = Typeface.DEFAULT_BOLD
+                gravity = Gravity.CENTER
+                setTextColor(if (primary) 0xFF06100A.toInt() else 0xFFB8D5BF.toInt())
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(14).toFloat()
+                    if (primary) {
+                        setColor(0xFF39FF14.toInt())
+                    } else {
+                        setColor(0xFF10251A.toInt())
+                        setStroke(dp(1), 0x6646A85A)
+                    }
+                }
+                setPadding(dp(18), dp(13), dp(18), dp(13))
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { click() }
+            }
+        actions.addView(actionButton("به‌روزرسانی", true) {
+            dialog.dismiss()
+            downloadAndInstall(activity, apkUrl)
+        }, LinearLayout.LayoutParams(0, dp(48), 1f))
+        actions.addView(actionButton("بعداً", false) {
+            dialog.dismiss()
+        }, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginStart = dp(10) })
+        panel.addView(actions)
+
+        dialog.setContentView(panel)
+        dialog.setCancelable(true)
         dialog.show()
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setDimAmount(0.72f)
+            addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            setLayout(activity.resources.displayMetrics.widthPixels - dp(36),
+                android.view.WindowManager.LayoutParams.WRAP_CONTENT)
+            setGravity(Gravity.CENTER)
+        }
     }
 
     private fun downloadAndInstall(activity: HomeActivity, apkUrl: String) {
