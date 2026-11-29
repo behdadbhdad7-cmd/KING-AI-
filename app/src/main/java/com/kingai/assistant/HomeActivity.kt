@@ -456,10 +456,6 @@ class HomeActivity : ComponentActivity() {
             popup.dismiss()
             startActivity(android.content.Intent(this, HistoryActivity::class.java))
         }
-        item("تنظیمات اتصال هوشمند") {
-            popup.dismiss()
-            startActivity(android.content.Intent(this, ApiSettingsActivity::class.java))
-        }
         item("حافظه‌ی KING AI") {
             popup.dismiss()
             val saved = MemoryStore.all(this)
@@ -475,14 +471,6 @@ class HomeActivity : ComponentActivity() {
                         .show()
                 }
                 .show()
-        }
-        item("برنامه‌نویس KING") {
-            popup.dismiss()
-            startActivity(android.content.Intent(this, DeveloperActivity::class.java))
-        }
-        item("ابزارها و امکانات برنامه") {
-            popup.dismiss()
-            startActivity(android.content.Intent(this, MainActivity::class.java))
         }
         popup.showAsDropDown(anchor, -dp(165), dp(6))
     }
