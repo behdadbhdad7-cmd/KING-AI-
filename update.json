@@ -1,6 +1,6 @@
 {
-  "versionCode": 6,
-  "versionName": "1.5-KING-AI",
-  "apkUrl": "https://github.com/behdadbhdad7-cmd/KING-AI-/releases/download/kingai-v6/KING-AI.apk",
-  "releaseNotes": "یکپارچه‌سازی نام و هویت برنامه با KING AI\nهماهنگ‌سازی عنوان صفحه اصلی، منوها و تنظیمات\nحفظ ابزارها و امکانات اختصاصی نسخه مالک\nبهبود یکدستی تجربه کاربری"
+  "versionCode": 7,
+  "versionName": "1.6-KING-AI",
+  "apkUrl": "https://github.com/behdadbhdad7-cmd/KING-AI-/releases/download/kingai-v7/KING-AI.apk",
+  "releaseNotes": "رفع مشکل شناسایی نسخه جدید و بررسی به‌روزرسانی\nنمایش نسخه ۱.۶ در اعلان به‌روزرسانی\nبهبود پایداری فرایند دریافت نسخه جدید"
 }
