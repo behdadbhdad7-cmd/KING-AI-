@@ -98,21 +98,20 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-
       - name: Publish signed KING AI release
         if: steps.signing.outputs.available == 'true' && github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: kingai-v6
-          name: KING AI 1.5
+          tag_name: kingai-v7
+          name: KING AI 1.6
           target_commitish: ${{ github.sha }}
           files: ${{ runner.temp }}/KING-AI.apk
           overwrite_files: true
           body: |
-            KING AI 1.5
-            - Unified KING AI branding across the owner app
-            - Aligned the home screen, menus and settings
-            - Preserved owner-only management tools
+            KING AI 1.6
+            - Fixed new-version detection in the in-app updater
+            - Improved update checking and version display
+            - Improved update download flow
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
