@@ -91,11 +91,11 @@ class HomeActivity : ComponentActivity() {
         val brainMark = ImageView(this).apply {
             setImageResource(R.drawable.king_ai_brain_icon)
             scaleType = ImageView.ScaleType.FIT_CENTER
-            contentDescription = "نشان هوش مصنوعی KINGTEST"
+            contentDescription = "نشان هوش مصنوعی KING AI"
         }
         header.addView(brainMark, LinearLayout.LayoutParams(dp(48), dp(48)))
         val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        brand.addView(text("KINGTEST", 23f, green, true))
+        brand.addView(text("KING AI", 23f, green, true))
         brand.addView(text("دستیار هوشمند شما", 11f, muted))
         header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(9) })
         val menu = TextView(this).apply {
@@ -119,7 +119,7 @@ class HomeActivity : ComponentActivity() {
         brainHero = ImageView(this).apply {
             setImageResource(R.drawable.king_ai_brain_icon)
             scaleType = ImageView.ScaleType.FIT_CENTER
-            contentDescription = "مغز هوشمند KINGTEST"
+            contentDescription = "مغز هوشمند KING AI"
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(0x2200FF22)
@@ -131,7 +131,7 @@ class HomeActivity : ComponentActivity() {
             topMargin = dp(4)
             bottomMargin = dp(8)
         })
-        val welcome = text("سلام! من KINGTEST هستم", 19f, green, true).apply {
+        val welcome = text("سلام! من KING AI هستم", 19f, green, true).apply {
             gravity = Gravity.CENTER
         }
         hero.addView(welcome, LinearLayout.LayoutParams(-1, -2))
@@ -267,7 +267,7 @@ class HomeActivity : ComponentActivity() {
             val image = ImageView(this).apply {
                 setImageURI(android.net.Uri.parse(uriText))
                 scaleType = ImageView.ScaleType.CENTER_CROP
-                contentDescription = "عکس گرفته‌شده با KINGTEST"
+                contentDescription = "عکس گرفته‌شده با KING AI"
                 setOnClickListener {
                     try {
                         val viewIntent = android.content.Intent(android.content.Intent.ACTION_VIEW)
@@ -303,7 +303,7 @@ class HomeActivity : ComponentActivity() {
             gravity = if (fromUser) Gravity.START else Gravity.END
             addView(bubble)
             bubble.setOnLongClickListener {
-                copyToClipboard("پاسخ KINGTEST", value)
+                copyToClipboard("پاسخ KING AI", value)
                 true
             }
             if (canSave) {
@@ -407,7 +407,7 @@ class HomeActivity : ComponentActivity() {
             elevation = dp(12).toFloat()
             setBackgroundDrawable(GradientDrawable().apply { setColor(Color.TRANSPARENT) })
         }
-        item("بررسی بروزرسانی KINGTEST") {
+        item("بررسی بروزرسانی KING AI") {
             popup.dismiss()
             UpdateManager.checkAndPrompt(this, force = true)
         }
@@ -460,7 +460,7 @@ class HomeActivity : ComponentActivity() {
             popup.dismiss()
             startActivity(android.content.Intent(this, ApiSettingsActivity::class.java))
         }
-        item("حافظه‌ی KINGTEST") {
+        item("حافظه‌ی KING AI") {
             popup.dismiss()
             val saved = MemoryStore.all(this)
             android.app.AlertDialog.Builder(this)

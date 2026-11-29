@@ -1,6 +1,6 @@
 {
-  "versionCode": 5,
-  "versionName": "1.4-KINGTEST",
-  "apkUrl": "https://github.com/behdadbhdad7-cmd/KING-AI-/releases/download/kingtest-v5/KINGTEST.apk",
-  "releaseNotes": "طراحی جدید پنجره به‌روزرسانی با تم سبز و مشکی\nنمایش شماره نسخه و فهرست تغییرات\nبهبود تشخیص نسخه جدید\nبهبود راهنمای دانلود و نصب"
+  "versionCode": 6,
+  "versionName": "1.5-KING-AI",
+  "apkUrl": "https://github.com/behdadbhdad7-cmd/KING-AI-/releases/download/kingai-v6/KING-AI.apk",
+  "releaseNotes": "یکپارچه‌سازی نام و هویت برنامه با KING AI\nهماهنگ‌سازی عنوان صفحه اصلی، منوها و تنظیمات\nحفظ ابزارها و امکانات اختصاصی نسخه مالک\nبهبود یکدستی تجربه کاربری"
 }
