@@ -72,7 +72,7 @@ jobs:
           KEYSTORE="$RUNNER_TEMP/king.keystore"
           APK="app/build/outputs/apk/debug/app-debug.apk"
           ALIGNED="$RUNNER_TEMP/aligned.apk"
-          SIGNED="$RUNNER_TEMP/KINGTEST.apk"
+          SIGNED="$RUNNER_TEMP/KING-AI.apk"
 
           printf '%s' "$KING_KEYSTORE_B64" | base64 --decode > "$KEYSTORE"
           test -s "$KEYSTORE"
@@ -93,23 +93,23 @@ jobs:
         if: steps.signing.outputs.available == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: KINGTEST-update-signed
-          path: ${{ runner.temp }}/KINGTEST.apk
+          name: KING-AI-update-signed
+          path: ${{ runner.temp }}/KING-AI.apk
           if-no-files-found: error
           retention-days: 14
 
 
-      - name: Publish signed KINGTEST release
+      - name: Publish signed KING AI release
         if: steps.signing.outputs.available == 'true' && github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: kingtest-v5
-          name: KINGTEST 1.4
+          tag_name: kingai-v6
+          name: KING AI 1.5
           target_commitish: ${{ github.sha }}
-          files: ${{ runner.temp }}/KINGTEST.apk
+          files: ${{ runner.temp }}/KING-AI.apk
           overwrite_files: true
           body: |
-            KINGTEST 1.4
+            KING AI 1.5
             - Improved update dialog and release notes
             - Improved in-app update version detection
         env:
