@@ -1,4 +1,4 @@
-
+ 
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -15,8 +15,8 @@ android {
         applicationId = "com.kingai.assistant"
         minSdk = 26
         targetSdk = 33
-        versionCode = 6
-        versionName = "1.5-KING-AI"
+        versionCode = 7
+        versionName = "1.6-KING-AI"
 
         buildConfigField(
             "String",
