@@ -110,8 +110,9 @@ jobs:
           overwrite_files: true
           body: |
             KING AI 1.5
-            - Improved update dialog and release notes
-            - Improved in-app update version detection
+            - Unified KING AI branding across the owner app
+            - Aligned the home screen, menus and settings
+            - Preserved owner-only management tools
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
