@@ -178,7 +178,7 @@ object UpdateManager {
                 bottomMargin = dp(6)
             })
         }
-        panel.addView(ScrollView(activity).apply {
+        panel.addView(android.widget.ScrollView(activity).apply {
             isFillViewport = false
             isVerticalScrollBarEnabled = false
             overScrollMode = android.view.View.OVER_SCROLL_NEVER
