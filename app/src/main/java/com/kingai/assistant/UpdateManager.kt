@@ -242,26 +242,110 @@ object UpdateManager {
     }
 
     private fun downloadAndInstall(activity: HomeActivity, apkUrl: String) {
-        try {
-            val request = DownloadManager.Request(Uri.parse(apkUrl))
-                .setTitle("دانلود بروزرسانی KING AI")
-                .setDescription("فایل بروزرسانی در پس‌زمینه دریافت می‌شود")
-                .setMimeType("application/vnd.android.package-archive")
-                .setAllowedOverMetered(true)
-                .setAllowedOverRoaming(false)
-                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                .setDestinationInExternalFilesDir(activity, Environment.DIRECTORY_DOWNLOADS, APK_FILE)
-            val manager = activity.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-            val downloadId = manager.enqueue(request)
-            activity.getSharedPreferences("king_update", Context.MODE_PRIVATE)
-                .edit().putLong("download_id", downloadId).apply()
-            android.widget.Toast.makeText(
-                activity,
-                "دانلود شروع شد. پس از پایان دانلود، دوباره برنامه را باز کن تا نصب نسخه جدید انجام شود.",
-                android.widget.Toast.LENGTH_LONG
-            ).show()
-        } catch (_: Exception) {
-            showError(activity, "شروع دانلود بروزرسانی ممکن نشد.")
+        if (activity.isFinishing || activity.isDestroyed) return
+        val density = activity.resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+        val status = TextView(activity).apply {
+            text = "در حال دریافت امن فایل نسخه جدید..."
+            textSize = 13f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+        }
+        val progress = ProgressBar(
+            activity, null, android.R.attr.progressBarStyleHorizontal
+        ).apply {
+            max = 100
+            progress = 0
+            isIndeterminate = true
+        }
+        val content = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(22), dp(12), dp(22), dp(20))
+            addView(status, LinearLayout.LayoutParams(-1, -2))
+            addView(progress, LinearLayout.LayoutParams(-1, dp(8)).apply {
+                topMargin = dp(18)
+            })
+        }
+        val dialog = AlertDialog.Builder(activity)
+            .setTitle("به‌روزرسانی KING AI")
+            .setView(content)
+            .setCancelable(false)
+            .create()
+        dialog.show()
+
+        executor.execute {
+            val apk = File(
+                activity.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS),
+                APK_FILE
+            )
+            try {
+                apk.parentFile?.mkdirs()
+                val connection = (URL(apkUrl).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 20000
+                    readTimeout = 30000
+                    requestMethod = "GET"
+                    setRequestProperty("Accept", "application/vnd.android.package-archive")
+                    setRequestProperty("Cache-Control", "no-cache")
+                    instanceFollowRedirects = true
+                }
+                try {
+                    val code = connection.responseCode
+                    if (code !in 200..299) {
+                        throw IllegalStateException("HTTP $code")
+                    }
+                    val total = connection.contentLengthLong
+                    var received = 0L
+                    connection.inputStream.buffered().use { input ->
+                        apk.outputStream().buffered().use { output ->
+                            val buffer = ByteArray(64 * 1024)
+                            while (true) {
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                output.write(buffer, 0, count)
+                                received += count
+                                if (total > 0) {
+                                    val percent = ((received * 100) / total)
+                                        .toInt().coerceIn(0, 100)
+                                    main.post {
+                                        if (dialog.isShowing) {
+                                            progress.isIndeterminate = false
+                                            progress.progress = percent
+                                            status.text = "دریافت نسخه جدید: $percent٪"
+                                        }
+                                    }
+                                } else {
+                                    val mb = received / (1024 * 1024)
+                                    main.post {
+                                        if (dialog.isShowing) {
+                                            status.text = "دریافت فایل: $mb مگابایت"
+                                        }
+                                    }
+                                }
+                            }
+                            output.flush()
+                        }
+                    }
+                    if (apk.length() < 1024) {
+                        throw IllegalStateException("Downloaded APK is empty")
+                    }
+                } finally {
+                    connection.disconnect()
+                }
+                main.post {
+                    if (!activity.isFinishing && !activity.isDestroyed) {
+                        if (dialog.isShowing) dialog.dismiss()
+                        installDownloaded(activity)
+                    }
+                }
+            } catch (_: Exception) {
+                apk.delete()
+                main.post {
+                    if (!activity.isFinishing && !activity.isDestroyed) {
+                        if (dialog.isShowing) dialog.dismiss()
+                        showError(activity, "دریافت نسخه جدید کامل نشد. اتصال اینترنت را بررسی و دوباره تلاش کن.")
+                    }
+                }
+            }
         }
     }
 
