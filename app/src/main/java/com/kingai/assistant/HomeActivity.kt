@@ -348,7 +348,7 @@ class HomeActivity : ComponentActivity() {
             "به خاطر بسپار ...",
             "چی یادت هست؟"
         )
-        androidx.appcompat.app.AlertDialog.Builder(this)
+        android.app.AlertDialog.Builder(this)
             .setTitle("فرمان‌های آفلاین KING AI")
             .setItems(commands) { _, which ->
                 val command = commands[which]
