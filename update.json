@@ -1,6 +1,6 @@
 {
-  "versionCode": 9,
-  "versionName": "1.8-KING-AI",
-  "apkUrl": "https://github.com/behdadbhdad7-cmd/KING-AI-/releases/download/kingai-v9/KING-AI.apk",
-  "releaseNotes": "فعال‌سازی واقعی دکمه‌های چراغ‌قوه، دوربین، گالری، Wi-Fi و بلوتوث بدون نیاز به API\nافزودن فهرست فرمان‌های آفلاین قابل انتخاب\nطراحی بهتر دکمه‌های سریع و نمایش وضعیت واضح‌تر\nدانلود به‌روزرسانی با نوار پیشرفت داخل برنامه و بدون صفحه دانلود جداگانه"
+  "versionCode": 10,
+  "versionName": "1.9-KING-AI",
+  "apkUrl": "https://github.com/behdadbhdad7-cmd/KING-AI-/releases/download/kingai-v10/KING-AI.apk",
+  "releaseNotes": "آیکون اصلی برنامه با نشان مغز KING AI هماهنگ شد\nافزودن دسترسی مستقیم به حساب‌های تلگرام از منوی اصلی\nافزودن صفحه وضعیت مجوزهای گوشی و دستیار\nافزودن کلید روشن و خاموش پنل قابلیت‌های سریع\nجایگزینی شکلک‌های ساده با آیکون‌های تصویری سبز برای قابلیت‌ها\nحذف فرمان گمراه‌کننده واتساپ از فهرست فرمان‌های آفلاین"
 }

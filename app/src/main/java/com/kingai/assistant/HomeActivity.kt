@@ -140,6 +140,7 @@ class HomeActivity : ComponentActivity() {
         page.addView(hero, LinearLayout.LayoutParams(-1, -2))
 
         quickActions = buildQuickActions()
+        quickActions.visibility = if (quickPanelEnabled()) View.VISIBLE else View.GONE
         page.addView(quickActions, LinearLayout.LayoutParams(-1, -2).apply {
             topMargin = dp(14)
             bottomMargin = dp(4)
@@ -244,14 +245,14 @@ class HomeActivity : ComponentActivity() {
 
         val actions = listOf(
             listOf(
-                Triple("▧", "گالری", "gallery"),
-                Triple("◉", "دوربین", "camera"),
-                Triple("☼", "چراغ‌قوه", "torch")
+                Triple(KIcon.GALLERY, "گالری", "gallery"),
+                Triple(KIcon.CAMERA, "دوربین", "camera"),
+                Triple(KIcon.TORCH, "چراغ‌قوه", "torch")
             ),
             listOf(
-                Triple("⌘", "فرمان آفلاین", "offline"),
-                Triple("ᛒ", "بلوتوث", "bluetooth"),
-                Triple("⌁", "Wi-Fi", "wifi")
+                Triple(KIcon.APPS, "فرمان آفلاین", "offline"),
+                Triple(KIcon.BLUETOOTH, "بلوتوث", "bluetooth"),
+                Triple(KIcon.WIFI, "Wi-Fi", "wifi")
             )
         )
         actions.forEach { actionRow ->
@@ -279,19 +280,16 @@ class HomeActivity : ComponentActivity() {
                         it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
                     }
                 }
-                val iconBadge = TextView(this).apply {
-                    text = item.first
-                    textSize = 21f
-                    typeface = Typeface.DEFAULT_BOLD
-                    setTextColor(green)
-                    gravity = Gravity.CENTER
+                val iconBadge = FrameLayout(this).apply {
                     background = GradientDrawable().apply {
                         shape = GradientDrawable.OVAL
                         setColor(0x2239FF14)
                         setStroke(dp(1), 0x5539FF14)
                     }
+                    addView(IconView(this@HomeActivity, item.first, green),
+                        FrameLayout.LayoutParams(dp(25), dp(25), Gravity.CENTER))
                 }
-                card.addView(iconBadge, LinearLayout.LayoutParams(dp(36), dp(36)))
+                card.addView(iconBadge, LinearLayout.LayoutParams(dp(42), dp(42)))
                 card.addView(TextView(this).apply {
                     text = item.second
                     textSize = 12f
@@ -300,7 +298,7 @@ class HomeActivity : ComponentActivity() {
                     gravity = Gravity.CENTER
                     maxLines = 1
                 }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(5) })
-                row.addView(card, LinearLayout.LayoutParams(0, dp(88), 1f).apply {
+                row.addView(card, LinearLayout.LayoutParams(0, dp(92), 1f).apply {
                     if (index > 0) marginStart = dp(7)
                 })
             }
@@ -344,7 +342,7 @@ class HomeActivity : ComponentActivity() {
             "وای‌فای",
             "بلوتوث",
             "تایمر ۵ دقیقه",
-            "باز کن واتساپ",
+            "مدیریت حساب‌های تلگرام",
             "به خاطر بسپار ...",
             "چی یادت هست؟"
         )
@@ -352,7 +350,9 @@ class HomeActivity : ComponentActivity() {
             .setTitle("فرمان‌های آفلاین KING AI")
             .setItems(commands) { _, which ->
                 val command = commands[which]
-                if (command == "به خاطر بسپار ...") {
+                if (command == "مدیریت حساب‌های تلگرام") {
+                    startActivity(android.content.Intent(this, MessengerHubActivity::class.java))
+                } else if (command == "به خاطر بسپار ...") {
                     input.setText("به خاطر بسپار ")
                     input.setSelection(input.text.length)
                     input.requestFocus()
@@ -622,6 +622,22 @@ class HomeActivity : ComponentActivity() {
         item("⟳", "بررسی به‌روزرسانی KING AI") {
             UpdateManager.checkAndPrompt(this, force = true)
         }
+        item("✉", "مرکز پیام‌رسان‌ها و حساب تلگرام") {
+            startActivity(android.content.Intent(this, MessengerHubActivity::class.java))
+        }
+        item("♧", "مجوزهای گوشی و دستیار") {
+            startActivity(android.content.Intent(this, AgentPermissionsActivity::class.java))
+        }
+        item(if (quickPanelEnabled()) "◉" else "○",
+            if (quickPanelEnabled()) "غیرفعال‌کردن پنل قابلیت‌های سریع" else "فعال‌کردن پنل قابلیت‌های سریع") {
+            val enabled = !quickPanelEnabled()
+            getSharedPreferences("king_home_ui", MODE_PRIVATE).edit()
+                .putBoolean("quick_panel_enabled", enabled).apply()
+            quickActions.visibility = if (enabled) View.VISIBLE else View.GONE
+            android.widget.Toast.makeText(this,
+                if (enabled) "پنل قابلیت‌های سریع فعال شد." else "پنل قابلیت‌های سریع غیرفعال شد.",
+                android.widget.Toast.LENGTH_SHORT).show()
+        }
         item("＋", "گفت‌وگوی جدید") {
             activeConversationId = null
             messages.removeAllViews()
@@ -710,6 +726,10 @@ class HomeActivity : ComponentActivity() {
         drawer.translationX = drawer.width.toFloat()
         drawer.animate().translationX(0f).setDuration(260).start()
     }
+
+    private fun quickPanelEnabled(): Boolean =
+        getSharedPreferences("king_home_ui", MODE_PRIVATE)
+            .getBoolean("quick_panel_enabled", true)
 
     private fun appearancePrefs() = getSharedPreferences("king_chat_appearance", MODE_PRIVATE)
 
