@@ -32,7 +32,7 @@ import java.util.concurrent.Executors
 object UpdateManager {
     // Versioned query prevents stale manifest responses from CDN/proxy caches.
     private const val MANIFEST_URL =
-        "https://raw.githubusercontent.com/behdadbhdad7-cmd/KING-AI-/main/update.json?v=10"
+        "https://raw.githubusercontent.com/behdadbhdad7-cmd/KING-AI-/main/update.json?v=11"
     private const val APK_FILE = "KING-AI-update.apk"
     private val executor = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
@@ -245,33 +245,116 @@ object UpdateManager {
         if (activity.isFinishing || activity.isDestroyed) return
         val density = activity.resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
+        val neon = 0xFF39FF14.toInt()
+        val muted = 0xFFA9CDB4.toInt()
+
+        val panel = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(22), dp(22), dp(22), dp(22))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xFF10291B.toInt(), 0xFF030A06.toInt())
+            ).apply {
+                cornerRadius = dp(26).toFloat()
+                setStroke(dp(1), 0xFF39FF14.toInt())
+            }
+        }
+        val logo = android.widget.ImageView(activity).apply {
+            setImageResource(R.drawable.king_ai_brain_icon)
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+        }
+        panel.addView(logo, LinearLayout.LayoutParams(dp(68), dp(68)))
+        panel.addView(TextView(activity).apply {
+            text = "KING AI  •  به‌روزرسانی هوشمند"
+            textSize = 19f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(neon)
+            gravity = Gravity.CENTER
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        panel.addView(TextView(activity).apply {
+            text = "در حال دریافت و آماده‌سازی نسخه جدید"
+            textSize = 12f
+            setTextColor(muted)
+            gravity = Gravity.CENTER
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) })
+
         val status = TextView(activity).apply {
-            text = "در حال دریافت امن فایل نسخه جدید..."
-            textSize = 13f
+            text = "در حال اتصال امن به سرور..."
+            textSize = 14f
+            typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
         }
-        val progress = ProgressBar(
-            activity, null, android.R.attr.progressBarStyleHorizontal
-        ).apply {
+        panel.addView(status, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(24)
+        })
+
+        val percent = TextView(activity).apply {
+            text = "۰٪"
+            textSize = 30f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(neon)
+            gravity = Gravity.CENTER
+        }
+        panel.addView(percent, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(8)
+        })
+
+        val progress = ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
             progress = 0
             isIndeterminate = true
+            progressDrawable = android.graphics.drawable.LayerDrawable(arrayOf(
+                GradientDrawable().apply {
+                    cornerRadius = dp(20).toFloat()
+                    setColor(0xFF17251C.toInt())
+                },
+                android.graphics.drawable.ClipDrawable(
+                    GradientDrawable().apply {
+                        cornerRadius = dp(20).toFloat()
+                        setColor(neon)
+                    }, Gravity.LEFT, android.graphics.drawable.ClipDrawable.HORIZONTAL
+                )
+            )).apply {
+                setId(0, android.R.id.background)
+                setId(1, android.R.id.progress)
+            }
         }
-        val content = LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(22), dp(12), dp(22), dp(20))
-            addView(status, LinearLayout.LayoutParams(-1, -2))
-            addView(progress, LinearLayout.LayoutParams(-1, dp(8)).apply {
-                topMargin = dp(18)
-            })
+        panel.addView(progress, LinearLayout.LayoutParams(-1, dp(12)).apply {
+            topMargin = dp(15)
+        })
+
+        val details = TextView(activity).apply {
+            text = "لطفاً تا پایان دریافت، برنامه را نبند."
+            textSize = 11f
+            setTextColor(muted)
+            gravity = Gravity.CENTER
         }
-        val dialog = AlertDialog.Builder(activity)
-            .setTitle("به‌روزرسانی KING AI")
-            .setView(content)
-            .setCancelable(false)
-            .create()
+        panel.addView(details, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(13)
+        })
+        panel.addView(TextView(activity).apply {
+            text = "SECURE DOWNLOAD  •  KING AI"
+            textSize = 9f
+            letterSpacing = 0.12f
+            setTextColor(0xFF547B60.toInt())
+            gravity = Gravity.CENTER
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(20) })
+
+        val dialog = android.app.Dialog(activity)
+        dialog.setContentView(panel)
+        dialog.setCancelable(false)
         dialog.show()
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setDimAmount(0.82f)
+            addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            setLayout(activity.resources.displayMetrics.widthPixels - dp(38),
+                android.view.WindowManager.LayoutParams.WRAP_CONTENT)
+            setGravity(Gravity.CENTER)
+        }
 
         executor.execute {
             val apk = File(
@@ -290,9 +373,7 @@ object UpdateManager {
                 }
                 try {
                     val code = connection.responseCode
-                    if (code !in 200..299) {
-                        throw IllegalStateException("HTTP $code")
-                    }
+                    if (code !in 200..299) throw IllegalStateException("HTTP $code")
                     val total = connection.contentLengthLong
                     var received = 0L
                     connection.inputStream.buffered().use { input ->
@@ -303,21 +384,23 @@ object UpdateManager {
                                 if (count < 0) break
                                 output.write(buffer, 0, count)
                                 received += count
-                                if (total > 0) {
-                                    val percent = ((received * 100) / total)
-                                        .toInt().coerceIn(0, 100)
-                                    main.post {
-                                        if (dialog.isShowing) {
+                                val percentValue = if (total > 0L)
+                                    ((received * 100L) / total).toInt().coerceIn(0, 100)
+                                else -1
+                                val receivedMb = received / (1024 * 1024)
+                                val totalMb = if (total > 0L) total / (1024 * 1024) else -1L
+                                main.post {
+                                    if (dialog.isShowing) {
+                                        if (percentValue >= 0) {
                                             progress.isIndeterminate = false
-                                            progress.progress = percent
-                                            status.text = "دریافت نسخه جدید: $percent٪"
-                                        }
-                                    }
-                                } else {
-                                    val mb = received / (1024 * 1024)
-                                    main.post {
-                                        if (dialog.isShowing) {
-                                            status.text = "دریافت فایل: $mb مگابایت"
+                                            progress.progress = percentValue
+                                            percent.text = "$percentValue٪"
+                                            status.text = "در حال دریافت بسته به‌روزرسانی"
+                                            details.text = "$receivedMb از $totalMb مگابایت دریافت شد"
+                                        } else {
+                                            status.text = "در حال دریافت بسته به‌روزرسانی"
+                                            percent.text = "$receivedMb مگابایت"
+                                            details.text = "دریافت فایل ادامه دارد..."
                                         }
                                     }
                                 }
@@ -325,16 +408,23 @@ object UpdateManager {
                             output.flush()
                         }
                     }
-                    if (apk.length() < 1024) {
-                        throw IllegalStateException("Downloaded APK is empty")
-                    }
+                    if (apk.length() < 1024) throw IllegalStateException("Downloaded APK is empty")
                 } finally {
                     connection.disconnect()
                 }
                 main.post {
                     if (!activity.isFinishing && !activity.isDestroyed) {
-                        if (dialog.isShowing) dialog.dismiss()
-                        installDownloaded(activity)
+                        status.text = "دریافت کامل شد"
+                        percent.text = "۱۰۰٪"
+                        progress.isIndeterminate = false
+                        progress.progress = 100
+                        details.text = "در حال بازکردن نصب‌کننده اندروید..."
+                        panel.postDelayed({
+                            if (dialog.isShowing) dialog.dismiss()
+                            installDownloaded(activity)
+                        }, 650)
+                    } else if (dialog.isShowing) {
+                        dialog.dismiss()
                     }
                 }
             } catch (_: Exception) {
