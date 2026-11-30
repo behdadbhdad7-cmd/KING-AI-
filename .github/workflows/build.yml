@@ -102,16 +102,16 @@ jobs:
         if: steps.signing.outputs.available == 'true' && github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: kingai-v10
-          name: KING AI 1.9
+          tag_name: kingai-v11
+          name: KING AI 2.0
           target_commitish: ${{ github.sha }}
           files: ${{ runner.temp }}/KING-AI.apk
           overwrite_files: true
           body: |
             KING AI 1.9
-            - Added direct Telegram account access, phone permission status, and quick panel toggle
-            - Replaced placeholder quick action symbols with matching green icons
-            - Updated launcher icon to the KING AI brain and clarified offline commands
+            - Simplified messenger center to Telegram only and moved account management to its own menu entry
+            - Removed inactive messenger placeholders and duplicate Telegram shortcut from offline commands
+            - Redesigned the in-app update progress screen with KING AI neon styling and live download details
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

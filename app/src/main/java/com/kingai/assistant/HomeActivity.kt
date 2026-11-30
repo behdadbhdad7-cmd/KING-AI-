@@ -342,7 +342,6 @@ class HomeActivity : ComponentActivity() {
             "وای‌فای",
             "بلوتوث",
             "تایمر ۵ دقیقه",
-            "مدیریت حساب‌های تلگرام",
             "به خاطر بسپار ...",
             "چی یادت هست؟"
         )
@@ -350,9 +349,7 @@ class HomeActivity : ComponentActivity() {
             .setTitle("فرمان‌های آفلاین KING AI")
             .setItems(commands) { _, which ->
                 val command = commands[which]
-                if (command == "مدیریت حساب‌های تلگرام") {
-                    startActivity(android.content.Intent(this, MessengerHubActivity::class.java))
-                } else if (command == "به خاطر بسپار ...") {
+                if (command == "به خاطر بسپار ...") {
                     input.setText("به خاطر بسپار ")
                     input.setSelection(input.text.length)
                     input.requestFocus()
@@ -622,8 +619,8 @@ class HomeActivity : ComponentActivity() {
         item("⟳", "بررسی به‌روزرسانی KING AI") {
             UpdateManager.checkAndPrompt(this, force = true)
         }
-        item("✉", "مرکز پیام‌رسان‌ها و حساب تلگرام") {
-            startActivity(android.content.Intent(this, MessengerHubActivity::class.java))
+        item("✉", "مدیریت حساب تلگرام") {
+            startActivity(android.content.Intent(this, TelegramAccountsActivity::class.java))
         }
         item("♧", "مجوزهای گوشی و دستیار") {
             startActivity(android.content.Intent(this, AgentPermissionsActivity::class.java))
