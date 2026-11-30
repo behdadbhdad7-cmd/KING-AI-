@@ -639,13 +639,15 @@ class HomeActivity : ComponentActivity() {
             setBackgroundDrawableResource(android.R.color.transparent)
             setDimAmount(0.62f)
             addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            setLayout(d(320).coerceAtMost(resources.displayMetrics.widthPixels - d(28)),
+            setLayout((resources.displayMetrics.widthPixels * 0.90f).toInt().coerceAtMost(resources.displayMetrics.widthPixels - d(16)),
                 android.view.WindowManager.LayoutParams.MATCH_PARENT)
-            setGravity(Gravity.END or Gravity.CENTER_VERTICAL)
+            setGravity(Gravity.RIGHT or Gravity.CENTER_VERTICAL)
         }
         dialog.show()
-        dialog.window?.setLayout(d(320).coerceAtMost(resources.displayMetrics.widthPixels - d(28)),
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.90f).toInt().coerceAtMost(resources.displayMetrics.widthPixels - d(16)),
             android.view.WindowManager.LayoutParams.MATCH_PARENT)
+        drawer.translationX = drawer.width.toFloat()
+        drawer.animate().translationX(0f).setDuration(260).start()
     }
 
     private fun appearancePrefs() = getSharedPreferences("king_chat_appearance", MODE_PRIVATE)
