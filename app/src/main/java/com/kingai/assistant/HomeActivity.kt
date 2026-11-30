@@ -26,6 +26,7 @@ class HomeActivity : ComponentActivity() {
     private lateinit var input: EditText
     private lateinit var brainHero: ImageView
     private lateinit var hero: LinearLayout
+    private lateinit var quickActions: LinearLayout
     private var busy = false
     private var activeConversationId: String? = null
     private val green = 0xFF39FF14.toInt()
@@ -64,6 +65,7 @@ class HomeActivity : ComponentActivity() {
         window.navigationBarColor = Color.rgb(2, 6, 4)
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         setContentView(buildUi())
+        startBrainAnimation()
         UpdateManager.checkAndPrompt(this)
     }
 
@@ -119,17 +121,14 @@ class HomeActivity : ComponentActivity() {
         brainHero = ImageView(this).apply {
             setImageResource(R.drawable.king_ai_brain_icon)
             scaleType = ImageView.ScaleType.FIT_CENTER
-            contentDescription = "مغز هوشمند KING AI"
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(0x2200FF22)
-                setStroke(dp(1), 0x5539FF14)
-            }
-            setPadding(dp(12), dp(12), dp(12), dp(12))
+            contentDescription = "مغز شناور هوشمند KING AI"
+            background = null
+            setPadding(0, 0, 0, 0)
+            elevation = dp(10).toFloat()
         }
-        hero.addView(brainHero, LinearLayout.LayoutParams(dp(136), dp(136)).apply {
-            topMargin = dp(4)
-            bottomMargin = dp(8)
+        hero.addView(brainHero, LinearLayout.LayoutParams(dp(158), dp(158)).apply {
+            topMargin = dp(0)
+            bottomMargin = dp(5)
         })
         val welcome = text("سلام! من KING AI هستم", 19f, green, true).apply {
             gravity = Gravity.CENTER
@@ -139,6 +138,12 @@ class HomeActivity : ComponentActivity() {
             gravity = Gravity.CENTER
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(5) })
         page.addView(hero, LinearLayout.LayoutParams(-1, -2))
+
+        quickActions = buildQuickActions()
+        page.addView(quickActions, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(14)
+            bottomMargin = dp(4)
+        })
 
         scroll = ScrollView(this).apply {
             isFillViewport = true
@@ -199,6 +204,106 @@ class HomeActivity : ComponentActivity() {
         return root
     }
 
+    private fun startBrainAnimation() {
+        if (!::brainHero.isInitialized) return
+        brainHero.animate().cancel()
+        brainHero.animate()
+            .translationY(-dp(7).toFloat())
+            .scaleX(1.035f)
+            .scaleY(1.035f)
+            .alpha(0.94f)
+            .setDuration(1700)
+            .withEndAction {
+                if (isFinishing || isDestroyed) return@withEndAction
+                brainHero.animate()
+                    .translationY(0f)
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .alpha(1f)
+                    .setDuration(1700)
+                    .withEndAction { startBrainAnimation() }
+                    .start()
+            }
+            .start()
+    }
+
+    private fun buildQuickActions(): LinearLayout {
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(2), dp(2), dp(2), dp(2))
+        }
+        panel.addView(TextView(this).apply {
+            text = "قابلیت‌های سریع"
+            textSize = 12f
+            setTextColor(muted)
+            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+            setPadding(dp(4), 0, dp(4), dp(7))
+        })
+        val rows = listOf(
+            listOf(
+                Triple("☼", "چراغ‌قوه", "چراغ‌قوه روشن"),
+                Triple("◉", "دوربین", "دوربین را باز کن"),
+                Triple("▧", "گالری", "گالری را باز کن")
+            ),
+            listOf(
+                Triple("⌁", "Wi-Fi", "وای‌فای"),
+                Triple("ᛒ", "بلوتوث", "بلوتوث"),
+                Triple("⌘", "فرمان آفلاین", "راهنما")
+            )
+        )
+        rows.forEach { rowItems ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                gravity = Gravity.CENTER
+            }
+            rowItems.forEachIndexed { index, item ->
+                val chip = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    layoutDirection = View.LAYOUT_DIRECTION_LTR
+                    setPadding(dp(4), dp(9), dp(4), dp(8))
+                    background = GradientDrawable().apply {
+                        cornerRadius = dp(15).toFloat()
+                        setColor(0xAA07170D.toInt())
+                        setStroke(dp(1), 0xAA39FF14.toInt())
+                    }
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener {
+                        if (item.third == "چراغ‌قوه روشن") {
+                            input.setText(item.third)
+                        } else {
+                            input.setText(item.third)
+                        }
+                        send()
+                    }
+                }
+                chip.addView(TextView(this).apply {
+                    text = item.first
+                    textSize = 20f
+                    setTextColor(green)
+                    gravity = Gravity.CENTER
+                })
+                chip.addView(TextView(this).apply {
+                    text = item.second
+                    textSize = 11f
+                    setTextColor(Color.WHITE)
+                    gravity = Gravity.CENTER
+                    maxLines = 1
+                }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2) })
+                row.addView(chip, LinearLayout.LayoutParams(0, dp(62), 1f).apply {
+                    if (index > 0) marginStart = dp(7)
+                })
+            }
+            panel.addView(row, LinearLayout.LayoutParams(-1, -2).apply {
+                topMargin = dp(6)
+            })
+        }
+        return panel
+    }
+
     private fun send() {
         if (busy) return
         val question = input.text.toString().trim()
@@ -213,6 +318,7 @@ class HomeActivity : ComponentActivity() {
             hero.animate().alpha(0f).setDuration(160).withEndAction {
                 hero.visibility = View.GONE
                 hero.alpha = 1f
+                quickActions.visibility = View.GONE
                 scrollToBottom()
             }.start()
         }
@@ -460,6 +566,7 @@ class HomeActivity : ComponentActivity() {
             messages.removeAllViews()
             hero.visibility = View.VISIBLE
             hero.alpha = 1f
+            quickActions.visibility = View.VISIBLE
         }
         item("Aa", "اندازه نوشته‌های گفتگو") {
             val sizes = arrayOf("۱۴", "۱۶", "۱۸", "۲۰", "۲۲")
@@ -532,13 +639,15 @@ class HomeActivity : ComponentActivity() {
             setBackgroundDrawableResource(android.R.color.transparent)
             setDimAmount(0.62f)
             addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            setLayout(d(320).coerceAtMost(resources.displayMetrics.widthPixels - d(28)),
+            setLayout((resources.displayMetrics.widthPixels * 0.90f).toInt().coerceAtMost(resources.displayMetrics.widthPixels - d(16)),
                 android.view.WindowManager.LayoutParams.MATCH_PARENT)
-            setGravity(Gravity.END or Gravity.CENTER_VERTICAL)
+            setGravity(Gravity.RIGHT or Gravity.CENTER_VERTICAL)
         }
         dialog.show()
-        dialog.window?.setLayout(d(320).coerceAtMost(resources.displayMetrics.widthPixels - d(28)),
+        dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.90f).toInt().coerceAtMost(resources.displayMetrics.widthPixels - d(16)),
             android.view.WindowManager.LayoutParams.MATCH_PARENT)
+        drawer.translationX = drawer.width.toFloat()
+        drawer.animate().translationX(0f).setDuration(260).start()
     }
 
     private fun appearancePrefs() = getSharedPreferences("king_chat_appearance", MODE_PRIVATE)

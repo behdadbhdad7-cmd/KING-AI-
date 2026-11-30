@@ -1,6 +1,6 @@
 {
-  "versionCode": 7,
-  "versionName": "1.6-KING-AI",
-  "apkUrl": "https://github.com/behdadbhdad7-cmd/KING-AI-/releases/download/kingai-v7/KING-AI.apk",
-  "releaseNotes": "رفع مشکل شناسایی نسخه جدید و بررسی به‌روزرسانی\nنمایش نسخه ۱.۶ در اعلان به‌روزرسانی\nبهبود پایداری فرایند دریافت نسخه جدید"
+  "versionCode": 8,
+  "versionName": "1.7-KING-AI",
+  "apkUrl": "https://github.com/behdadbhdad7-cmd/KING-AI-/releases/download/kingai-v8/KING-AI.apk",
+  "releaseNotes": "افزودن پنل قابلیت‌های سریع آفلاین به صفحه اصلی\nدسترسی مستقیم به چراغ‌قوه، دوربین، گالری، وای‌فای و بلوتوث\nنمایش مغز شناور با حرکت نرم و حذف قاب دایره‌ای\nاصلاح جهت بازشدن منوی کناری و چیدمان راست‌به‌چپ"
 }
