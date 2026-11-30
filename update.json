@@ -1,6 +1,6 @@
 {
-  "versionCode": 8,
-  "versionName": "1.7-KING-AI",
-  "apkUrl": "https://github.com/behdadbhdad7-cmd/KING-AI-/releases/download/kingai-v8/KING-AI.apk",
-  "releaseNotes": "افزودن پنل قابلیت‌های سریع آفلاین به صفحه اصلی\nدسترسی مستقیم به چراغ‌قوه، دوربین، گالری، وای‌فای و بلوتوث\nنمایش مغز شناور با حرکت نرم و حذف قاب دایره‌ای\nاصلاح جهت بازشدن منوی کناری و چیدمان راست‌به‌چپ"
+  "versionCode": 9,
+  "versionName": "1.8-KING-AI",
+  "apkUrl": "https://github.com/behdadbhdad7-cmd/KING-AI-/releases/download/kingai-v9/KING-AI.apk",
+  "releaseNotes": "فعال‌سازی واقعی دکمه‌های چراغ‌قوه، دوربین، گالری، Wi-Fi و بلوتوث بدون نیاز به API\nافزودن فهرست فرمان‌های آفلاین قابل انتخاب\nطراحی بهتر دکمه‌های سریع و نمایش وضعیت واضح‌تر\nدانلود به‌روزرسانی با نوار پیشرفت داخل برنامه و بدون صفحه دانلود جداگانه"
 }

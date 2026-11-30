@@ -102,16 +102,16 @@ jobs:
         if: steps.signing.outputs.available == 'true' && github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: kingai-v8
-          name: KING AI 1.7
+          tag_name: kingai-v9
+          name: KING AI 1.8
           target_commitish: ${{ github.sha }}
           files: ${{ runner.temp }}/KING-AI.apk
           overwrite_files: true
           body: |
-            KING AI 1.7
-            - Added offline quick actions to the home screen
-            - Added one-tap flashlight, camera, gallery, Wi-Fi and Bluetooth shortcuts
-            - Improved floating brain artwork and right-to-left navigation
+            KING AI 1.8
+            - Made quick action cards execute real offline device actions
+            - Added selectable offline command shortcuts and improved quick action cards
+            - Replaced external download manager with in-app update progress
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
