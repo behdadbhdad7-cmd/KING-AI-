@@ -231,77 +231,138 @@ class HomeActivity : ComponentActivity() {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(2), dp(2), dp(2), dp(2))
+            setPadding(dp(1), dp(3), dp(1), dp(2))
         }
         panel.addView(TextView(this).apply {
             text = "قابلیت‌های سریع"
-            textSize = 12f
+            textSize = 13f
+            typeface = Typeface.DEFAULT_BOLD
             setTextColor(muted)
             gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
-            setPadding(dp(4), 0, dp(4), dp(7))
+            setPadding(dp(5), 0, dp(5), dp(8))
         })
-        val rows = listOf(
+
+        val actions = listOf(
             listOf(
-                Triple("☼", "چراغ‌قوه", "چراغ‌قوه روشن"),
-                Triple("◉", "دوربین", "دوربین را باز کن"),
-                Triple("▧", "گالری", "گالری را باز کن")
+                Triple("▧", "گالری", "gallery"),
+                Triple("◉", "دوربین", "camera"),
+                Triple("☼", "چراغ‌قوه", "torch")
             ),
             listOf(
-                Triple("⌁", "Wi-Fi", "وای‌فای"),
-                Triple("ᛒ", "بلوتوث", "بلوتوث"),
-                Triple("⌘", "فرمان آفلاین", "راهنما")
+                Triple("⌘", "فرمان آفلاین", "offline"),
+                Triple("ᛒ", "بلوتوث", "bluetooth"),
+                Triple("⌁", "Wi-Fi", "wifi")
             )
         )
-        rows.forEach { rowItems ->
+        actions.forEach { actionRow ->
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
                 gravity = Gravity.CENTER
             }
-            rowItems.forEachIndexed { index, item ->
-                val chip = LinearLayout(this).apply {
+            actionRow.forEachIndexed { index, item ->
+                val card = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER
                     layoutDirection = View.LAYOUT_DIRECTION_LTR
-                    setPadding(dp(4), dp(9), dp(4), dp(8))
+                    setPadding(dp(5), dp(8), dp(5), dp(7))
                     background = GradientDrawable().apply {
-                        cornerRadius = dp(15).toFloat()
-                        setColor(0xAA07170D.toInt())
-                        setStroke(dp(1), 0xAA39FF14.toInt())
+                        cornerRadius = dp(18).toFloat()
+                        setColor(0xFF07130C.toInt())
+                        setStroke(dp(1), 0xCC39FF14.toInt())
                     }
+                    elevation = dp(2).toFloat()
                     isClickable = true
                     isFocusable = true
                     setOnClickListener {
-                        if (item.third == "چراغ‌قوه روشن") {
-                            input.setText(item.third)
-                        } else {
-                            input.setText(item.third)
-                        }
-                        send()
+                        performQuickAction(item.third)
+                        it.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
                     }
                 }
-                chip.addView(TextView(this).apply {
+                val iconBadge = TextView(this).apply {
                     text = item.first
-                    textSize = 20f
+                    textSize = 21f
+                    typeface = Typeface.DEFAULT_BOLD
                     setTextColor(green)
                     gravity = Gravity.CENTER
-                })
-                chip.addView(TextView(this).apply {
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(0x2239FF14)
+                        setStroke(dp(1), 0x5539FF14)
+                    }
+                }
+                card.addView(iconBadge, LinearLayout.LayoutParams(dp(36), dp(36)))
+                card.addView(TextView(this).apply {
                     text = item.second
-                    textSize = 11f
+                    textSize = 12f
+                    typeface = Typeface.DEFAULT_BOLD
                     setTextColor(Color.WHITE)
                     gravity = Gravity.CENTER
                     maxLines = 1
-                }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2) })
-                row.addView(chip, LinearLayout.LayoutParams(0, dp(62), 1f).apply {
+                }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(5) })
+                row.addView(card, LinearLayout.LayoutParams(0, dp(88), 1f).apply {
                     if (index > 0) marginStart = dp(7)
                 })
             }
             panel.addView(row, LinearLayout.LayoutParams(-1, -2).apply {
-                topMargin = dp(6)
+                topMargin = dp(7)
             })
         }
         return panel
+    }
+
+    private fun performQuickAction(action: String) {
+        when (action) {
+            "torch" -> showQuickActionResult(
+                TorchController.set(this, !TorchController.isOn)
+            )
+            "camera" -> {
+                pendingSelfie = false
+                cameraLauncher.launch(android.content.Intent(this, CameraCaptureActivity::class.java))
+            }
+            "gallery" -> showQuickActionResult(SystemActions.openGallery(this))
+            "wifi" -> showQuickActionResult(SystemActions.openWifi(this))
+            "bluetooth" -> showQuickActionResult(SystemActions.openBluetooth(this))
+            "offline" -> showOfflineCommands()
+        }
+    }
+
+    private fun showQuickActionResult(result: CommandResult) {
+        addBubble(result.message, false)
+        val id = activeConversationId ?: ConversationStore.create(this).also {
+            activeConversationId = it
+        }
+        ConversationStore.add(this, id, "assistant", result.message)
+    }
+
+    private fun showOfflineCommands() {
+        val commands = arrayOf(
+            "چراغ‌قوه روشن",
+            "چراغ‌قوه خاموش",
+            "دوربین را باز کن",
+            "گالری را باز کن",
+            "وای‌فای",
+            "بلوتوث",
+            "تایمر ۵ دقیقه",
+            "باز کن واتساپ",
+            "به خاطر بسپار ...",
+            "چی یادت هست؟"
+        )
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("فرمان‌های آفلاین KING AI")
+            .setItems(commands) { _, which ->
+                val command = commands[which]
+                if (command == "به خاطر بسپار ...") {
+                    input.setText("به خاطر بسپار ")
+                    input.setSelection(input.text.length)
+                    input.requestFocus()
+                } else {
+                    input.setText(command)
+                    send()
+                }
+            }
+            .setNegativeButton("بستن", null)
+            .show()
     }
 
     private fun send() {
