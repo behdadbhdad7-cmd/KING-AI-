@@ -102,16 +102,16 @@ jobs:
         if: steps.signing.outputs.available == 'true' && github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: kingai-v9
-          name: KING AI 1.8
+          tag_name: kingai-v10
+          name: KING AI 1.9
           target_commitish: ${{ github.sha }}
           files: ${{ runner.temp }}/KING-AI.apk
           overwrite_files: true
           body: |
-            KING AI 1.8
-            - Made quick action cards execute real offline device actions
-            - Added selectable offline command shortcuts and improved quick action cards
-            - Replaced external download manager with in-app update progress
+            KING AI 1.9
+            - Added direct Telegram account access, phone permission status, and quick panel toggle
+            - Replaced placeholder quick action symbols with matching green icons
+            - Updated launcher icon to the KING AI brain and clarified offline commands
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
