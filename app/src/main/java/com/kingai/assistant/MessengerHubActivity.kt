@@ -8,16 +8,15 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 
+/** تنها پیام‌رسان فعال KING AI در حال حاضر: تلگرام */
 class MessengerHubActivity : Activity() {
-    private val green = Color.rgb(0, 255, 130)
-    private val bg = Color.rgb(5, 13, 10)
-    private val cardColor = Color.rgb(13, 27, 21)
-    private val muted = Color.rgb(160, 180, 168)
+    private val green = 0xFF39FF14.toInt()
+    private val bg = 0xFF020604.toInt()
+    private val muted = 0xFFA9CDB4.toInt()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,102 +25,85 @@ class MessengerHubActivity : Activity() {
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(bg)
+            gravity = Gravity.CENTER_HORIZONTAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(18), dp(18), dp(18), dp(18))
+            setPadding(dp(22), dp(22), dp(22), dp(22))
+            setBackgroundColor(bg)
         }
+        val back = TextView(this).apply {
+            text = "‹   بازگشت"
+            textSize = 17f
+            setTextColor(green)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.RIGHT
+            setOnClickListener { finish() }
+        }
+        root.addView(back, LinearLayout.LayoutParams(-1, -2))
 
-        val title = TextView(this).apply {
-            text = "‹     مرکز پیام‌رسان‌ها"
+        val logo = ImageView(this).apply {
+            setImageResource(R.drawable.king_ai_brain_icon)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        root.addView(logo, LinearLayout.LayoutParams(dp(112), dp(112)).apply {
+            topMargin = dp(38)
+        })
+        root.addView(TextView(this).apply {
+            text = "مدیریت حساب تلگرام"
             textSize = 22f
             setTextColor(green)
             typeface = Typeface.DEFAULT_BOLD
-            setOnClickListener { finish() }
-        }
-        root.addView(title)
+            gravity = Gravity.CENTER
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18) })
+        root.addView(TextView(this).apply {
+            text = "اتصال، افزودن و مدیریت نشست‌های تلگرام در KING AI"
+            textSize = 13f
+            setTextColor(muted)
+            gravity = Gravity.CENTER
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(9) })
 
-        val scroll = ScrollView(this)
-        val list = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-        }
-
-        addMessenger(list, "تلگرام", "مدیریت و افزودن حساب‌های تلگرام", true)
-        addMessenger(list, "روبیکا", "به‌زودی", false)
-        addMessenger(list, "سروش", "به‌زودی", false)
-        addMessenger(list, "آی‌گپ", "به‌زودی", false)
-        addMessenger(list, "ایتا", "به‌زودی", false)
-
-        scroll.addView(list)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        setContentView(root)
-    }
-
-    private fun addMessenger(
-        parent: LinearLayout,
-        name: String,
-        description: String,
-        enabled: Boolean
-    ) {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(14), dp(16), dp(14))
-            background = rounded(cardColor, green)
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-        }
-
-        val title = TextView(this).apply {
-            text = name
-            textSize = 18f
-            setTextColor(Color.WHITE)
-            typeface = Typeface.DEFAULT_BOLD
-        }
-        card.addView(title)
-
-        val info = TextView(this).apply {
-            text = description
-            textSize = 12f
-            setTextColor(muted)
-            setPadding(0, dp(8), 0, dp(12))
-        }
-        card.addView(info)
-
-        val button = TextView(this).apply {
-            text = if (enabled) "ورود به حساب‌های تلگرام" else "به‌زودی"
-            textSize = 13f
             gravity = Gravity.CENTER
-            setTextColor(if (enabled) green else muted)
-            background = rounded(bg, if (enabled) green else muted)
-            setPadding(dp(10), dp(12), dp(10), dp(12))
-            setOnClickListener {
-                if (enabled) {
-                    startActivity(
-                        Intent(
-                            this@MessengerHubActivity,
-                            TelegramAccountsActivity::class.java
-                        )
-                    )
-                } else {
-                    Toast.makeText(
-                        this@MessengerHubActivity,
-                        "به‌زودی",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
+            setPadding(dp(20), dp(22), dp(20), dp(22))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xFF10251A.toInt(), 0xFF07130C.toInt())
+            ).apply {
+                cornerRadius = dp(24).toFloat()
+                setStroke(dp(1), 0xFF39FF14.toInt())
             }
         }
-        card.addView(button)
-
-        val params = LinearLayout.LayoutParams(-1, -2)
-        params.bottomMargin = dp(14)
-        parent.addView(card, params)
-    }
-
-    private fun rounded(color: Int, border: Int): GradientDrawable {
-        return GradientDrawable().apply {
-            setColor(color)
-            cornerRadius = dp(16).toFloat()
-            setStroke(dp(1), border)
+        card.addView(TextView(this).apply {
+            text = "TELEGRAM"
+            textSize = 18f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+        })
+        card.addView(TextView(this).apply {
+            text = "مدیریت حساب‌های متصل و ورود به حساب جدید"
+            textSize = 12f
+            setTextColor(muted)
+            gravity = Gravity.CENTER
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        val button = TextView(this).apply {
+            text = "ورود به مدیریت حساب‌های تلگرام  ←"
+            textSize = 14f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(0xFF031006.toInt())
+            setPadding(dp(14), dp(16), dp(14), dp(16))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(16).toFloat()
+                setColor(green)
+            }
+            setOnClickListener {
+                startActivity(Intent(this@MessengerHubActivity, TelegramAccountsActivity::class.java))
+            }
         }
+        card.addView(button, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(22) })
+        root.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(34) })
+        setContentView(root)
     }
 
     private fun dp(value: Int): Int =
