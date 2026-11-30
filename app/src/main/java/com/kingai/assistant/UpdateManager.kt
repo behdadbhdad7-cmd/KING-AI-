@@ -32,7 +32,7 @@ import java.util.concurrent.Executors
 object UpdateManager {
     // Versioned query prevents stale manifest responses from CDN/proxy caches.
     private const val MANIFEST_URL =
-        "https://raw.githubusercontent.com/behdadbhdad7-cmd/KING-AI-/main/update.json?v=8"
+        "https://raw.githubusercontent.com/behdadbhdad7-cmd/KING-AI-/main/update.json?v=9"
     private const val APK_FILE = "KING-AI-update.apk"
     private val executor = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
