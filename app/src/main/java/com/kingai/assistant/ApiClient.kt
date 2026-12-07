@@ -178,9 +178,7 @@ object ApiClient {
         if (baseUrl.isBlank() || model.isBlank()) {
             return ApiResult(false, "آدرس سرویس یا نام مدل تنظیم نشده است. برای حالت خودکار از OpenRouter استفاده کن یا مدل را دستی انتخاب کن.")
         }
-        if (mode == "auto" && !isOpenRouter) {
-            return ApiResult(false, "انتخاب خودکار فقط با OpenRouter فعال است. برای سرویس دیگر حالت دستی را انتخاب کن.")
-        }
+
 
         if (!baseUrl.startsWith("https://", true)) {
             return ApiResult(false, "آدرس سرویس باید HTTPS باشد.")
