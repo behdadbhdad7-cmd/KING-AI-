@@ -58,9 +58,9 @@ class ApiSettingsActivity : Activity() {
             ViewGroup.LayoutParams.MATCH_PARENT, 75
         ))
 
-        root.addView(label("آدرس سرویس"))
-        baseUrlInput = editText("https://openrouter.ai/api/v1")
-        baseUrlInput.setText(ApiConfig.getBaseUrl(this).ifBlank { "https://openrouter.ai/api/v1" })
+        root.addView(label("آدرس سرویس (KIO یا سرویس سازگار با OpenAI)"))
+        baseUrlInput = editText("https://kio-api-4a504.containers.snapdeploy.app")
+        baseUrlInput.setText(ApiConfig.getBaseUrl(this).ifBlank { "https://kio-api-4a504.containers.snapdeploy.app" })
         root.addView(baseUrlInput)
 
         root.addView(label("روش انتخاب مدل"))
@@ -87,7 +87,7 @@ class ApiSettingsActivity : Activity() {
         modelInput.setText(ApiConfig.getModel(this).ifBlank { "openrouter/free" })
         root.addView(modelInput)
 
-        val fetchButton = button("دریافت و به‌روزرسانی فهرست مدل‌های رایگان")
+        val fetchButton = button("دریافت مدل‌ها (فقط OpenRouter)")
         root.addView(fetchButton)
 
         root.addView(label("کلید API (Token)"))
@@ -140,7 +140,7 @@ class ApiSettingsActivity : Activity() {
         testButton.setOnClickListener { testConnection() }
         clearButton.setOnClickListener {
             ApiConfig.clear(this)
-            baseUrlInput.setText("https://openrouter.ai/api/v1")
+            baseUrlInput.setText("https://kio-api-4a504.containers.snapdeploy.app")
             modelInput.setText("openrouter/free")
             tokenInput.setText("")
             modeGroup.check(1001)
@@ -186,6 +186,10 @@ class ApiSettingsActivity : Activity() {
 
     private fun fetchFreeModels() {
         val url = baseUrlInput.text.toString().trim()
+        if (!url.contains("openrouter.ai", ignoreCase = true)) {
+            statusText.text = "دریافت فهرست فقط برای OpenRouter است؛ برای KIO نام مدل را دستی وارد کن."
+            return
+        }
         val typedToken = tokenInput.text.toString().trim()
         val token = typedToken.ifBlank { ApiConfig.getToken(this).orEmpty() }
         statusText.text = "در حال دریافت مدل‌های رایگان..."
@@ -223,19 +227,15 @@ class ApiSettingsActivity : Activity() {
         val token = tokenInput.text.toString().trim()
         val mode = if (modeGroup.checkedRadioButtonId == 1002) "manual" else "auto"
 
-        if (!url.startsWith("https://", true) || !url.contains("openrouter.ai", true)) {
-            statusText.text = "برای حالت رایگان، آدرس رسمی OpenRouter را وارد کن."
+        if (!url.startsWith("https://", true)) {
+            statusText.text = "آدرس سرویس باید با https:// شروع شود."
             return false
         }
         if (model.isBlank()) {
             statusText.text = "نام مدل خالی است."
             return false
         }
-        if (mode == "manual" && model != "openrouter/free" &&
-            !model.endsWith(":free", ignoreCase = true)) {
-            statusText.text = "در حالت رایگان، مدل دستی باید پسوند :free داشته باشد."
-            return false
-        }
+        
         if (!ApiConfig.saveEndpoint(this, url, model)) {
             statusText.text = "ذخیره آدرس یا مدل ناموفق بود."
             return false
@@ -260,9 +260,9 @@ class ApiSettingsActivity : Activity() {
         }
 
         statusText.text = if (mode == "auto") {
-            "ذخیره شد؛ مدل‌یابی خودکار رایگان فعال است."
+            "تنظیمات ذخیره شد؛ انتخاب مدل خودکار فعال است."
         } else {
-            "ذخیره شد؛ مدل رایگان دستی فعال است."
+            "تنظیمات ذخیره شد؛ مدل انتخابی فعال است."
         }
         Toast.makeText(this, "تنظیمات ذخیره شد", Toast.LENGTH_SHORT).show()
         return true
@@ -272,7 +272,7 @@ class ApiSettingsActivity : Activity() {
         if (!saveConfig()) return
         saveButton.isEnabled = false
         testButton.isEnabled = false
-        statusText.text = "در حال آزمایش اتصال رایگان..."
+        statusText.text = "در حال آزمایش اتصال..."
         ApiClient.sendMessage(this, "سلام! فقط کوتاه و طبیعی به فارسی بگو اتصال KING AI برقرار است.") { result ->
             saveButton.isEnabled = true
             testButton.isEnabled = true
