@@ -15,8 +15,8 @@ android {
         applicationId = "com.kingai.assistant"
         minSdk = 26
         targetSdk = 33
-        versionCode = 11
-        versionName = "2.0-KING-AI"
+        versionCode = 12
+        versionName = "2.1-KING-AI"
 
         buildConfigField(
             "String",
