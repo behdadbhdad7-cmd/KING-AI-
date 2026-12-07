@@ -58,9 +58,9 @@ class ApiSettingsActivity : Activity() {
             ViewGroup.LayoutParams.MATCH_PARENT, 75
         ))
 
-        root.addView(label("آدرس سرویس (KIO یا سرویس سازگار با OpenAI)"))
-        baseUrlInput = editText("https://kio-api-4a504.containers.snapdeploy.app")
-        baseUrlInput.setText(ApiConfig.getBaseUrl(this).ifBlank { "https://kio-api-4a504.containers.snapdeploy.app" })
+        root.addView(label("آدرس API (سرویس‌های سازگار با OpenAI)"))
+        baseUrlInput = editText("https://api.example.com/v1")
+        baseUrlInput.setText(ApiConfig.getBaseUrl(this).ifBlank { "https://api.example.com/v1" })
         root.addView(baseUrlInput)
 
         root.addView(label("روش انتخاب مدل"))
@@ -69,12 +69,12 @@ class ApiSettingsActivity : Activity() {
         }
         val autoRadio = RadioButton(this).apply {
             id = 1001
-            text = "خودکار  •  openrouter/free"
+            text = "خودکار  •  فقط OpenRouter"
             setTextColor(white)
         }
         val manualRadio = RadioButton(this).apply {
             id = 1002
-            text = "دستی  •  انتخاب از مدل‌های رایگان"
+            text = "دستی  •  سایر سرویس‌ها / مدل دلخواه"
             setTextColor(white)
         }
         modeGroup.addView(autoRadio)
@@ -87,17 +87,17 @@ class ApiSettingsActivity : Activity() {
         modelInput.setText(ApiConfig.getModel(this).ifBlank { "openrouter/free" })
         root.addView(modelInput)
 
-        val fetchButton = button("دریافت مدل‌ها (فقط OpenRouter)")
+        val fetchButton = button("دریافت فهرست مدل‌ها (OpenRouter)")
         root.addView(fetchButton)
 
-        root.addView(label("کلید API (Token)"))
-        tokenInput = editText("کلید API را وارد کن")
+        root.addView(label("توکن / API Key"))
+        tokenInput = editText("توکن سرویس را وارد کن")
         tokenInput.inputType =
             android.text.InputType.TYPE_CLASS_TEXT or
                 android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
         root.addView(tokenInput)
 
-        root.addView(label("کلید API روی گوشی رمزگذاری می‌شود و در GitHub قرار نمی‌گیرد."))
+        root.addView(label("توکن به‌صورت رمزگذاری‌شده فقط روی گوشی ذخیره می‌شود."))
 
         root.addView(label("حداکثر طول پاسخ  •  تعادل کیفیت و مصرف"))
         tokenLimitLabel = label("")
@@ -140,7 +140,7 @@ class ApiSettingsActivity : Activity() {
         testButton.setOnClickListener { testConnection() }
         clearButton.setOnClickListener {
             ApiConfig.clear(this)
-            baseUrlInput.setText("https://kio-api-4a504.containers.snapdeploy.app")
+            baseUrlInput.setText("https://api.example.com/v1")
             modelInput.setText("openrouter/free")
             tokenInput.setText("")
             modeGroup.check(1001)
@@ -187,7 +187,7 @@ class ApiSettingsActivity : Activity() {
     private fun fetchFreeModels() {
         val url = baseUrlInput.text.toString().trim()
         if (!url.contains("openrouter.ai", ignoreCase = true)) {
-            statusText.text = "دریافت فهرست فقط برای OpenRouter است؛ برای KIO نام مدل را دستی وارد کن."
+            statusText.text = "دریافت خودکار فهرست مدل فقط برای OpenRouter پشتیبانی می‌شود؛ برای سرویس‌های دیگر نام مدل را دستی وارد کن."
             return
         }
         val typedToken = tokenInput.text.toString().trim()
@@ -198,12 +198,12 @@ class ApiSettingsActivity : Activity() {
                 val models = OpenRouterCatalog.fetchFreeModels(url, token)
                 runOnUiThread {
                     if (models.isEmpty()) {
-                        statusText.text = "مدل رایگان قابل‌استفاده پیدا نشد."
+                        statusText.text = "مدل قابل‌استفاده‌ای پیدا نشد."
                         return@runOnUiThread
                     }
                     val labels = models.map { it.toString() }.toTypedArray()
                     AlertDialog.Builder(this)
-                        .setTitle("مدل رایگان را انتخاب کن")
+                        .setTitle("مدل را انتخاب کن")
                         .setItems(labels) { _, which ->
                             modelInput.setText(models[which].id)
                             modeGroup.check(1002)
@@ -211,7 +211,7 @@ class ApiSettingsActivity : Activity() {
                         }
                         .setNegativeButton("بستن", null)
                         .show()
-                    statusText.text = "فهرست به‌روز شد: ${models.size} گزینه رایگان."
+                    statusText.text = "فهرست مدل‌ها به‌روز شد: ${models.size} گزینه."
                 }
             } catch (e: Exception) {
                 runOnUiThread {
@@ -255,7 +255,7 @@ class ApiSettingsActivity : Activity() {
             }
             tokenInput.setText("")
         } else if (!ApiConfig.hasToken(this)) {
-            statusText.text = "کلید API را وارد کن."
+            statusText.text = "توکن سرویس را وارد کن."
             return false
         }
 
