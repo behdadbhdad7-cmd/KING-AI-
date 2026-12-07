@@ -102,16 +102,16 @@ jobs:
         if: steps.signing.outputs.available == 'true' && github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: kingai-v11
-          name: KING AI 2.0
+          tag_name: kingai-v12
+          name: KING AI 2.1
           target_commitish: ${{ github.sha }}
           files: ${{ runner.temp }}/KING-AI.apk
           overwrite_files: true
           body: |
-            KING AI 1.9
-            - Simplified messenger center to Telegram only and moved account management to its own menu entry
-            - Removed inactive messenger placeholders and duplicate Telegram shortcut from offline commands
-            - Redesigned the in-app update progress screen with KING AI neon styling and live download details
+            KING AI 2.1
+            - Added KIO API endpoint support in API settings (custom HTTPS URL, model and Bearer token)
+            - Kept API token encrypted locally on the device
+            - Preserved existing OpenRouter support
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
