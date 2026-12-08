@@ -192,6 +192,14 @@ class MainActivity : ComponentActivity() {
         header.addView(setBtn, LinearLayout.LayoutParams(dp(44), dp(44)).apply {
             marginStart = dp(8)
         })
+
+        val apiBtn = NeonButton(this, "API", true)
+        apiBtn.setOnClickListener {
+            startActivity(Intent(this, ApiSettingsActivity::class.java))
+        }
+        header.addView(apiBtn, LinearLayout.LayoutParams(dp(58), dp(44)).apply {
+            marginStart = dp(8)
+        })
         content.addView(header, vlp(0))
 
         val clockCard = neonCard(this)
