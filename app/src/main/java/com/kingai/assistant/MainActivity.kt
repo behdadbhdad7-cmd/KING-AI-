@@ -193,14 +193,24 @@ class MainActivity : ComponentActivity() {
             marginStart = dp(8)
         })
 
-        val apiBtn = NeonButton(this, "API", true)
+        content.addView(header, vlp(0))
+
+        // دکمهٔ مستقل و واضح API؛ در ردیف شلوغ بالای صفحه پنهان نمی‌شود.
+        val apiCard = neonCard(this)
+        apiCard.addView(
+            label(this, "اتصال هوش مصنوعی", 17f, Neon.GREEN, true)
+        )
+        apiCard.addView(
+            label(this, "تنظیم آدرس سرویس، توکن و مدل API", 13f, Neon.TEXT_DIM),
+            vlp(6)
+        )
+        val apiBtn = NeonButton(this, "تنظیم و اتصال API", true)
         apiBtn.setOnClickListener {
             startActivity(Intent(this, ApiSettingsActivity::class.java))
         }
-        header.addView(apiBtn, LinearLayout.LayoutParams(dp(58), dp(44)).apply {
-            marginStart = dp(8)
-        })
-        content.addView(header, vlp(0))
+        apiCard.addView(apiBtn, vlp(12))
+        content.addView(apiCard, vlp(14))
+        apiCard.enter(100)
 
         val clockCard = neonCard(this)
         val clockRow = hRow().apply { gravity = Gravity.CENTER_VERTICAL }
