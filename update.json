@@ -1,6 +1,6 @@
 {
-  "versionCode": 11,
-  "versionName": "2.0-KING-AI",
-  "apkUrl": "https://github.com/behdadbhdad7-cmd/KING-AI-/releases/download/kingai-v11/KING-AI.apk",
-  "releaseNotes": "مرکز پیام‌رسان‌ها ساده و اختصاصی شد؛ فقط تلگرام نمایش داده می‌شود\nمدیریت حساب تلگرام به گزینه‌ای مستقل در منوی اصلی منتقل شد\nحذف پیام‌رسان‌های غیرفعال و گزینه‌های اضافی\nطراحی پنجره دریافت به‌روزرسانی با هویت سبز KING AI، درصد و حجم دانلود\nبهبود نمایش وضعیت دریافت و آماده‌سازی نصب"
+  "versionCode": 13,
+  "versionName": "2.2-KING-AI-TEST",
+  "apkUrl": "https://github.com/behdadbhdad7-cmd/KING-AI-/releases/download/kingai-v13/KING-AI.apk",
+  "releaseNotes": "نسخه آزمایشی KING AI 2.2\nافزودن کارت مستقل و بزرگ «اتصال هوش مصنوعی» به صفحه اصلی\nورود مستقیم به تنظیم آدرس سرویس، توکن و مدل API\nبهبود مسیر به‌روزرسانی مستقیم از داخل برنامه"
 }
