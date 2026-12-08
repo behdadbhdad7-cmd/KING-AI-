@@ -114,6 +114,47 @@ class HomeActivity : ComponentActivity() {
         header.addView(menu, LinearLayout.LayoutParams(dp(48), dp(48)))
         page.addView(header, LinearLayout.LayoutParams(-1, -2))
 
+        // کارت مستقل اتصال API در صفحه اصلی واقعی (HomeActivity)
+        val apiCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(16), dp(13), dp(16), dp(13))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xFF10291B.toInt(), 0xFF07130C.toInt())
+            ).apply {
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), 0xFF39FF14.toInt())
+            }
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                startActivity(android.content.Intent(this@HomeActivity, ApiSettingsActivity::class.java))
+            }
+        }
+        apiCard.addView(text("اتصال هوش مصنوعی", 17f, green, true))
+        apiCard.addView(
+            text("تنظیم آدرس سرویس، توکن و مدل API", 12f, muted),
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(5) }
+        )
+        val apiButton = TextView(this).apply {
+            text = "تنظیم و اتصال API"
+            textSize = 14f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(Color.BLACK)
+            background = GradientDrawable().apply {
+                cornerRadius = dp(12).toFloat()
+                setColor(green)
+            }
+            setPadding(dp(12), dp(11), dp(12), dp(11))
+        }
+        apiCard.addView(apiButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(11) })
+        page.addView(apiCard, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(13)
+            bottomMargin = dp(4)
+        })
+
         hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
