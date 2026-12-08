@@ -102,16 +102,16 @@ jobs:
         if: steps.signing.outputs.available == 'true' && github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: kingai-v13
-          name: KING AI 2.2
+          tag_name: kingai-v14
+          name: KING AI 2.3
           target_commitish: ${{ github.sha }}
           files: ${{ runner.temp }}/KING-AI.apk
           overwrite_files: true
           body: |
-            KING AI 2.2
-            - Added a prominent API setup card on the home screen
-            - Kept API token encrypted locally on the device
-            - Preserved existing OpenRouter support
+            KING AI 2.3
+            - Added a prominent API connection card to the actual launcher home screen
+            - Open API settings directly from the home screen
+            - Improved update manifest cache-busting and manual error reporting
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
