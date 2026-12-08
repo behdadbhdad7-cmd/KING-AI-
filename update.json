@@ -1,6 +1,6 @@
 {
-  "versionCode": 13,
-  "versionName": "2.2-KING-AI-TEST",
-  "apkUrl": "https://github.com/behdadbhdad7-cmd/KING-AI-/releases/download/kingai-v13/KING-AI.apk",
-  "releaseNotes": "نسخه آزمایشی KING AI 2.2\nافزودن کارت مستقل و بزرگ «اتصال هوش مصنوعی» به صفحه اصلی\nورود مستقیم به تنظیم آدرس سرویس، توکن و مدل API\nبهبود مسیر به‌روزرسانی مستقیم از داخل برنامه"
+  "versionCode": 14,
+  "versionName": "2.3-KING-AI-TEST",
+  "apkUrl": "https://github.com/behdadbhdad7-cmd/KING-AI-/releases/download/kingai-v14/KING-AI.apk",
+  "releaseNotes": "نسخه آزمایشی KING AI 2.3\nافزودن کارت مستقل اتصال هوش مصنوعی به صفحه اصلی واقعی برنامه\nورود مستقیم به تنظیم آدرس سرویس، توکن و مدل API\nبهبود بررسی آپدیت و نمایش خطاهای اتصال"
 }
