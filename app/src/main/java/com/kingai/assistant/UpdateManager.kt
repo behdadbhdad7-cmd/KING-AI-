@@ -32,7 +32,7 @@ import java.util.concurrent.Executors
 object UpdateManager {
     // Versioned query prevents stale manifest responses from CDN/proxy caches.
     private const val MANIFEST_URL =
-        "https://raw.githubusercontent.com/behdadbhdad7-cmd/KING-AI-/main/update.json?v=13"
+        "https://raw.githubusercontent.com/behdadbhdad7-cmd/KING-AI-/main/update.json?v=14"
     private const val APK_FILE = "KING-AI-update.apk"
     private val executor = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
@@ -40,7 +40,7 @@ object UpdateManager {
     fun checkAndPrompt(activity: HomeActivity, force: Boolean = false) {
         executor.execute {
             val info = try {
-                val connection = (URL(MANIFEST_URL).openConnection() as HttpURLConnection).apply {
+                val connection = (URL("$MANIFEST_URL&t=${System.currentTimeMillis()}").openConnection() as HttpURLConnection).apply {
                     connectTimeout = 15000
                     readTimeout = 15000
                     requestMethod = "GET"
@@ -49,12 +49,24 @@ object UpdateManager {
                     setRequestProperty("Accept", "application/json")
                 }
                 try {
-                    if (connection.responseCode !in 200..299) return@execute
+                    val responseCode = connection.responseCode
+                    if (responseCode !in 200..299) {
+                        if (force) main.post {
+                            showError(activity, "سرور آپدیت پاسخ نامعتبر داد (HTTP $responseCode).")
+                        }
+                        return@execute
+                    }
                     JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
                 } finally {
                     connection.disconnect()
                 }
-            } catch (_: Exception) {
+            } catch (error: Exception) {
+                if (force) main.post {
+                    showError(
+                        activity,
+                        "بررسی آپدیت ناموفق بود: ${error.javaClass.simpleName}: ${error.message ?: "خطای نامشخص"}"
+                    )
+                }
                 return@execute
             }
 
